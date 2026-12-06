@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黄历</title>
+<style>
+/* 墨水屏专用：纯黑白、大字、不滚动、不缩放。
+   版心固定 600 宽，所有元素从顶部起算，总高约 606，
+   比 Kindle 浏览器实际可视高度(~680)更矮，保证一屏看完。 */
+html,body{margin:0;padding:0;background:#fff;color:#000;
+  font-family:"PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",
+              "Heiti SC","Droid Sans Fallback",sans-serif;
+  -webkit-text-size-adjust:100%;}
+body{height:100%;overflow-y:hidden;}
+
+.scr{position:absolute;top:0;left:50%;width:600px;margin-left:-300px;height:606px;}
+
+/* 1 日期行 */
+.date{position:absolute;top:10px;left:0;right:0;text-align:center;
+  font-size:32px;line-height:38px;font-weight:700;letter-spacing:1px;}
+.date .sep{font-weight:400;padding:0 6px;}
+
+/* 2 时间 */
+.clock{position:absolute;top:50px;left:0;right:0;text-align:center;
+  font-size:150px;line-height:150px;font-weight:700;letter-spacing:-4px;}
+.clock .colon{padding:0 2px;}
+
+/* 分隔线 */
+.rule{position:absolute;left:28px;right:28px;border-top:2px solid #000;}
+.r1{top:214px;}
+.r2{top:362px;}
+.r3{top:490px;}
+
+/* 3 天气 */
+.wx{position:absolute;top:226px;left:56px;right:0;height:86px;}
+.wx .ico{position:relative;display:inline-block;width:106px;height:96px;
+  vertical-align:top;margin-right:10px;}
+.wx .icw{position:absolute;left:0;top:0;width:106px;height:96px;}
+.wx .ico b,.wx .ico i{position:absolute;display:block;background:#000;}
+.wx .ico .dk{left:30px;top:17px;width:46px;height:46px;border-radius:23px;}
+.wx .ico .ray{left:51px;top:0;width:4px;height:14px;border-radius:2px;
+  -webkit-transform-origin:50% 40px;transform-origin:50% 40px;}
+.wx .ico .sc2{left:64px;top:0;width:34px;height:34px;border-radius:17px;}
+.wx .ico .sr2{left:79px;top:-12px;width:4px;height:10px;border-radius:2px;
+  -webkit-transform-origin:50% 29px;transform-origin:50% 29px;}
+.wx .ico .c1{left:4px;top:48px;width:94px;height:32px;border-radius:16px;}
+.wx .ico .c2{left:14px;top:32px;width:42px;height:42px;border-radius:21px;}
+.wx .ico .c3{left:50px;top:38px;width:34px;height:34px;border-radius:17px;}
+.wx .ico .dr{top:78px;width:5px;height:15px;border-radius:2px;
+  -webkit-transform:rotate(20deg);transform:rotate(20deg);}
+.wx .ico .sn{top:82px;width:7px;height:7px;border-radius:4px;}
+.wx .ico .fg{left:6px;width:92px;height:6px;border-radius:3px;}
+.wx .t{display:inline-block;font-size:62px;font-weight:700;line-height:86px;
+  vertical-align:top;letter-spacing:0;}
+.wx .wd{display:inline-block;font-size:38px;font-weight:700;line-height:96px;
+  vertical-align:top;margin-left:12px;letter-spacing:2px;}
+
+.wxd{position:absolute;top:318px;left:28px;right:28px;text-align:center;
+  font-size:24px;line-height:32px;letter-spacing:1px;}
+
+/* 4 宜忌 */
+.yj{position:absolute;left:28px;right:28px;height:46px;line-height:46px;
+  font-size:28px;white-space:nowrap;}
+.yj.y{top:378px;}
+.yj.j{top:432px;}
+.yj .k{display:inline-block;width:46px;height:36px;line-height:36px;text-align:center;
+  font-size:24px;font-weight:700;background:#000;color:#fff;margin-right:14px;
+  vertical-align:2px;}
+.yj .v{letter-spacing:1px;vertical-align:2px;}
+
+/* 5 节气 / 诗 / 冲煞 */
+.jq{position:absolute;top:500px;left:0;right:0;text-align:center;
+  font-size:30px;line-height:40px;letter-spacing:2px;}
+.jq b{font-size:34px;font-weight:700;}
+.poem{position:absolute;top:546px;left:28px;right:28px;text-align:center;
+  font-size:22px;line-height:30px;letter-spacing:2px;}
+.foot{position:absolute;top:582px;left:0;right:0;text-align:center;
+  font-size:18px;line-height:24px;letter-spacing:2px;color:#333;}
+</style>
+</head>
+<body>
+
+<div class="scr">
+  <div class="date" id="d_date">12月6日 星期日 · 农历十月廿八</div>
+  <div class="clock"><span id="d_h">--</span><span class="colon">:</span><span id="d_m">--</span></div>
+  <div class="rule r1"></div>
+
+  <div class="wx">
+    <span class="ico" id="d_ico"></span><span class="t" id="d_temp">--</span><span class="wd" id="d_word"></span>
+  </div>
+  <div class="wxd" id="d_wxd">&nbsp;</div>
+  <div class="rule r2"></div>
+
+  <div class="yj y"><span class="k">宜</span><span class="v" id="d_yi"></span></div>
+  <div class="yj j"><span class="k">忌</span><span class="v" id="d_ji"></span></div>
+  <div class="rule r3"></div>
+
+  <div class="jq" id="d_jq">&nbsp;</div>
+  <div class="poem" id="d_poem">&nbsp;</div>
+  <div class="foot" id="d_foot">&nbsp;</div>
+</div>
+
+<script src="lunar.js"></script>
+<script>
+/* 静态托管上没有 lunar.js 时，从 CDN 补载 */
+if (typeof Solar === "undefined") {
+  document.write('<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js"><\/script>');
+}
+</script>
+<script>
+var DOWCN = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+var COUPLETS = [
+  ["细雨潇潇闲开卷", "微风习习独弄琴"],
+  ["扫地焚香清课罢", "一帘风月自天成"],
+  ["案有奇书尊有酒", "家无长物竹无尘"],
+  ["竹露滴寒声自远", "松风吹急雨初收"],
+  ["日暮苍山行且远", "风雪夜归一盏灯"],
+  ["闲坐小窗读周易", "不知春去几多时"],
+  ["茶烟轻扬落花风", "书卷静开一室秋"],
+  ["半窗明月一炉香", "满架清风正读书"]
+];
+var WCODE = {
+  0:"晴",1:"晴间多云",2:"多云",3:"阴",45:"雾",48:"雾凇",
+  51:"毛毛雨",53:"毛毛雨",55:"毛毛雨",56:"冻雨",57:"冻雨",
+  61:"小雨",63:"中雨",65:"大雨",66:"冻雨",67:"冻雨",
+  71:"小雪",73:"中雪",75:"大雪",77:"雪粒",
+  80:"阵雨",81:"阵雨",82:"强阵雨",85:"阵雪",86:"强阵雪",
+  95:"雷阵雨",96:"雷阵雨伴冰雹",99:"雷阵雨伴冰雹"
+};
+
+function p2(n){ return n < 10 ? "0" + n : "" + n; }
+function setText(id, v){
+  var e = document.getElementById(id);
+  if (e && e.innerHTML != v) e.innerHTML = v;
+}
+
+var timeOffset = 0;   // 服务器时间 - 本机时间；拿不到就为 0
+var lastTick = 0;
+var weatherAt = 0;
+var weatherBusy = false;
+var curDayKey = "";
+var lastMin = "";
+
+/* Kindle 浏览器常跑在 UTC 时区，这里统一按「时间戳 + 8 小时」取北京时间，
+   与设备时区设置无关。 */
+function nowDate(){
+  var ms = new Date().getTime() + timeOffset + 8 * 3600000;
+  var u = new Date(ms);
+  return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(),
+                  u.getUTCHours(), u.getUTCMinutes(), u.getUTCSeconds());
+}
+
+/* 宜忌取词：一行最多 5 条、总字数 11 以内，字大又不撑破一行 */
+function pickWords(arr){
+  var out = [], len = 0, k, w;
+  for (k = 0; k < arr.length && out.length < 5; k++) {
+    w = arr[k];
+    if (out.length >= 3 && len + w.length > 11) break;
+    out.push(w);
+    len += w.length;
+  }
+  return out.join("　");
+}
+
+function renderStatic(d){
+  var sun = Solar.fromYmd(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  var l = sun.getLunar();
+  var CP = COUPLETS[(d.getDate() + d.getMonth()) % COUPLETS.length];
+
+  var lunarMon = l.getMonthInChinese();
+  var lunarDay = l.getDayInChinese();
+  var yi = l.getDayYi();
+  var ji = l.getDayJi();
+  var chong = ("" + l.getDayChongDesc()).replace(/\([^)]*\)/g, "");
+  var sha = l.getDaySha();
+
+  var nextJq = "", nextDate = "";
+  try {
+    var jq = l.getNextJieQi();
+    nextJq = jq.getName();
+    var so = jq.getSolar();
+    nextDate = so.getMonth() + "." + p2(so.getDay());
+  } catch (e) {}
+
+  setText("d_date", (d.getMonth() + 1) + "月" + d.getDate() + "日 " + DOWCN[d.getDay()] +
+          '<span class="sep">·</span>农历' + lunarMon + "月" + lunarDay);
+  setText("d_yi", pickWords(yi));
+  setText("d_ji", pickWords(ji));
+
+  var todayJq = "";
+  try { todayJq = l.getJieQi(); } catch (e) {}
+  if (todayJq) {
+    setText("d_jq", "今日节气 <b>" + todayJq + "</b>");
+  } else {
+    var tmr = new Date(d.getTime() + 86400000);
+    var pre = (nextDate == (tmr.getMonth() + 1) + "." + p2(tmr.getDate())) ? "明日 " : "";
+    setText("d_jq", "下一个节气 <b>" + nextJq + "</b> · " + pre + nextDate);
+  }
+
+  setText("d_poem", CP[0] + "，" + CP[1] + "。");
+  setText("d_foot", "冲" + chong + " · 煞" + sha + " · " + l.getYearInGanZhi() + "年" + l.getYearShengXiao());
+}
+
+function renderClock(d, force){
+  var key = p2(d.getHours()) + ":" + p2(d.getMinutes());
+  if (!force && key == lastMin) return;   // 墨水屏：一分钟只刷一次
+  lastMin = key;
+  setText("d_h", p2(d.getHours()));
+  setText("d_m", p2(d.getMinutes()));
+}
+
+/* ---------- 天气 ---------- */
+function wxIcon(code){
+  var c = code * 1, i;
+  var RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
+  var s = "";
+  function wrap(h){ return '<span class="icw">' + h + '</span>'; }
+  function cloud(){ return '<b class="c1"></b><b class="c2"></b><b class="c3"></b>'; }
+  function fall(cls){
+    var t = cloud();
+    for (i = 0; i < 3; i++) t += '<i class="' + cls + '" style="left:' + (26 + i * 26) + 'px"></i>';
+    return t;
+  }
+  if (c === 0) {
+    s = '<b class="dk"></b>';
+    for (i = 0; i < 8; i++) s += '<i class="ray" style="-webkit-transform:rotate(' + RAYS[i] +
+        'deg);transform:rotate(' + RAYS[i] + 'deg)"></i>';
+    return wrap(s);
+  }
+  if (c === 1 || c === 2) {
+    s = '<b class="sc2"></b>';
+    var A = [315, 0, 45, 90];
+    for (i = 0; i < 4; i++) s += '<i class="sr2" style="-webkit-transform:rotate(' + A[i] +
+        'deg);transform:rotate(' + A[i] + 'deg)"></i>';
+    return wrap(s + cloud());
+  }
+  if (c === 45 || c === 48) {
+    return wrap('<i class="fg" style="top:26px"></i><i class="fg" style="top:44px"></i>' +
+                '<i class="fg" style="top:62px"></i>');
+  }
+  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) return wrap(fall("dr"));
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return wrap(fall("sn"));
+  return wrap(cloud());
+}
+
+function applyWeather(w){
+  var ov = location.search.match(/[?&]wx=(\d+)/);
+  if (ov) w.code = ov[1] * 1;
+  weatherAt = new Date().getTime();
+  var desc = WCODE[w.code] || "多云";
+  setText("d_temp", w.temp + "°");
+  setText("d_word", desc);
+  setText("d_wxd", "体感 " + w.feel + "°　湿度 " + w.hum + "%　今天 " + w.high + "° / " + w.low + "°");
+  var ic = document.getElementById("d_ico");
+  if (ic) ic.innerHTML = wxIcon(w.code);
+}
+
+function getJSON(url, ok, fail){
+  var xhr = new XMLHttpRequest();
+  var done = false;
+  xhr.open("GET", url, true);
+  xhr.onreadystatechange = function(){
+    if (xhr.readyState != 4 || done) return;
+    done = true;
+    if (xhr.status != 200) { fail(); return; }
+    var o;
+    try { o = JSON.parse(xhr.responseText); } catch (e) { fail(); return; }
+    ok(o);
+  };
+  window.setTimeout(function(){ if (!done) { done = true; fail(); } }, 6000);
+  try { xhr.send(null); } catch (e) { if (!done) { done = true; fail(); } }
+}
+
+/* 先走自家服务器的代理；没有服务器（静态托管）就直连 open-meteo */
+function loadWeather(){
+  if (weatherBusy) return;
+  weatherBusy = true;
+  var ts = new Date().getTime();
+  var OM = "https://api.open-meteo.com/v1/forecast?latitude=22.52&longitude=113.39" +
+           "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code" +
+           "&daily=temperature_2m_max,temperature_2m_min&timezone=Asia/Shanghai&forecast_days=1";
+  getJSON("/api/weather?_=" + ts, function(o){
+    weatherBusy = false;
+    if (o && !o.err) applyWeather(o);
+  }, function(){
+    getJSON(OM + "&_=" + ts, function(o){
+      weatherBusy = false;
+      try {
+        var c = o.current, dy = o.daily;
+        applyWeather({
+          temp: Math.round(c.temperature_2m), feel: Math.round(c.apparent_temperature),
+          hum: Math.round(c.relative_humidity_2m), code: c.weather_code,
+          high: Math.round(dy.temperature_2m_max[0]), low: Math.round(dy.temperature_2m_min[0])
+        });
+      } catch (e) {}
+    }, function(){ weatherBusy = false; });
+  });
+}
+
+/* 有服务器时用服务器时间校准设备时钟，没有就用设备时钟 */
+function syncTime(after){
+  var ts = new Date().getTime();
+  getJSON("/api/now?_=" + ts, function(o){
+    if (o && o.ts) timeOffset = o.ts - new Date().getTime();
+    after();
+  }, after);
+}
+
+function tick(){
+  var nowMs = new Date().getTime();
+  /* 定时器晚了 4 秒以上 = 设备刚从休眠被唤醒：立即重新校时、补天气 */
+  var woke = lastTick && (nowMs - lastTick > 4000);
+  lastTick = nowMs;
+  var d = nowDate();
+  var key = d.getFullYear() + "/" + d.getMonth() + "/" + d.getDate();
+  if (key != curDayKey) { curDayKey = key; renderStatic(d); renderClock(d, true); woke = true; }
+  else renderClock(d, woke);
+  if (woke) { syncTime(function(){}); loadWeather(); }
+  else if (nowMs - weatherAt > 1800000) loadWeather();
+}
+
+var booted = false;
+function boot(){
+  if (booted) return;
+  booted = true;
+  var d = nowDate();
+  curDayKey = d.getFullYear() + "/" + d.getMonth() + "/" + d.getDate();
+  renderStatic(d);
+  renderClock(d, true);
+  lastTick = new Date().getTime();
+  window.setInterval(tick, 1000);
+  loadWeather();
+  syncTime(function(){
+    var d2 = nowDate();
+    var k2 = d2.getFullYear() + "/" + d2.getMonth() + "/" + d2.getDate();
+    if (k2 != curDayKey) { curDayKey = k2; renderStatic(d2); }
+    renderClock(d2, true);
+  });
+}
+
+syncTime(boot);
+window.setTimeout(boot, 3000);
+</script>
+</body>
+</html>
