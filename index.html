@@ -5,34 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>黄历</title>
 <style>
-/* 墨水屏专用：纯黑白、大字、不滚动、不缩放。
-   版心固定 600 宽，所有元素从顶部起算，总高约 606，
-   比 Kindle 浏览器实际可视高度(~680)更矮，保证一屏看完。 */
 html,body{margin:0;padding:0;background:#fff;color:#000;
   font-family:"PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",
               "Heiti SC","Droid Sans Fallback",sans-serif;
   -webkit-text-size-adjust:100%;}
 body{height:100%;overflow-y:hidden;}
-
 .scr{position:absolute;top:0;left:50%;width:600px;margin-left:-300px;height:606px;}
-
-/* 1 日期行 */
 .date{position:absolute;top:10px;left:0;right:0;text-align:center;
   font-size:32px;line-height:38px;font-weight:700;letter-spacing:1px;}
 .date .sep{font-weight:400;padding:0 6px;}
-
-/* 2 时间 */
 .clock{position:absolute;top:50px;left:0;right:0;text-align:center;
   font-size:150px;line-height:150px;font-weight:700;letter-spacing:-4px;}
 .clock .colon{padding:0 2px;}
-
-/* 分隔线 */
 .rule{position:absolute;left:28px;right:28px;border-top:2px solid #000;}
 .r1{top:214px;}
 .r2{top:362px;}
 .r3{top:490px;}
-
-/* 3 天气 */
 .wx{position:absolute;top:226px;left:56px;right:0;height:86px;}
 .wx .ico{position:relative;display:inline-block;width:106px;height:96px;
   vertical-align:top;margin-right:10px;}
@@ -55,11 +43,8 @@ body{height:100%;overflow-y:hidden;}
   vertical-align:top;letter-spacing:0;}
 .wx .wd{display:inline-block;font-size:38px;font-weight:700;line-height:96px;
   vertical-align:top;margin-left:12px;letter-spacing:2px;}
-
 .wxd{position:absolute;top:318px;left:28px;right:28px;text-align:center;
   font-size:24px;line-height:32px;letter-spacing:1px;}
-
-/* 4 宜忌 */
 .yj{position:absolute;left:28px;right:28px;height:46px;line-height:46px;
   font-size:28px;white-space:nowrap;}
 .yj.y{top:378px;}
@@ -68,8 +53,6 @@ body{height:100%;overflow-y:hidden;}
   font-size:24px;font-weight:700;background:#000;color:#fff;margin-right:14px;
   vertical-align:2px;}
 .yj .v{letter-spacing:1px;vertical-align:2px;}
-
-/* 5 节气 / 诗 / 冲煞 */
 .jq{position:absolute;top:500px;left:0;right:0;text-align:center;
   font-size:30px;line-height:40px;letter-spacing:2px;}
 .jq b{font-size:34px;font-weight:700;}
@@ -103,7 +86,6 @@ body{height:100%;overflow-y:hidden;}
 
 <script src="lunar.js"></script>
 <script>
-/* 静态托管上没有 lunar.js 时，从 CDN 补载 */
 if (typeof Solar === "undefined") {
   document.write('<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js"><\/script>');
 }
@@ -135,15 +117,15 @@ function setText(id, v){
   if (e && e.innerHTML != v) e.innerHTML = v;
 }
 
-var timeOffset = 0;   // 服务器时间 - 本机时间；拿不到就为 0
+var timeOffset = 0;
 var lastTick = 0;
 var weatherAt = 0;
 var weatherBusy = false;
 var curDayKey = "";
 var lastMin = "";
 
-/* Kindle 浏览器常跑在 UTC 时区，这里统一按「时间戳 + 8 小时」取北京时间，
-   与设备时区设置无关。 */
+var WEATHER_TTL = 3 * 3600 * 1000;   /* 天气 3 小时一取，省流量也省电 */
+
 function nowDate(){
   var ms = new Date().getTime() + timeOffset + 8 * 3600000;
   var u = new Date(ms);
@@ -151,7 +133,6 @@ function nowDate(){
                   u.getUTCHours(), u.getUTCMinutes(), u.getUTCSeconds());
 }
 
-/* 宜忌取词：一行最多 5 条、总字数 11 以内，字大又不撑破一行 */
 function pickWords(arr){
   var out = [], len = 0, k, w;
   for (k = 0; k < arr.length && out.length < 5; k++) {
@@ -202,15 +183,17 @@ function renderStatic(d){
   setText("d_foot", "冲" + chong + " · 煞" + sha + " · " + l.getYearInGanZhi() + "年" + l.getYearShengXiao());
 }
 
+/* 白天每分钟刷一次；23 点到次日 7 点改成每 10 分钟一次，减少夜间无意义的整屏刷新 */
 function renderClock(d, force){
   var key = p2(d.getHours()) + ":" + p2(d.getMinutes());
-  if (!force && key == lastMin) return;   // 墨水屏：一分钟只刷一次
+  if (!force && key == lastMin) return;
+  var hh = d.getHours();
+  if (!force && (hh >= 23 || hh < 7) && (d.getMinutes() % 10) != 0) return;
   lastMin = key;
   setText("d_h", p2(d.getHours()));
   setText("d_m", p2(d.getMinutes()));
 }
 
-/* ---------- 天气 ---------- */
 function wxIcon(code){
   var c = code * 1, i;
   var RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
@@ -254,8 +237,12 @@ function applyWeather(w){
   setText("d_wxd", "体感 " + w.feel + "°　湿度 " + w.hum + "%　今天 " + w.high + "° / " + w.low + "°");
   var ic = document.getElementById("d_ico");
   if (ic) ic.innerHTML = wxIcon(w.code);
+  renderClock(nowDate(), true);   /* 校时后重刷一次时钟 */
 }
 
+/* 用 XMLHttpRequest 读取响应头 Date 当基准时间：
+   GitHub Pages 这类纯静态托管没有 /api/now，设备时钟又可能不准，
+   而任何 HTTP 响应的 Date 头都是服务器时间，正好拿来校时。 */
 function getJSON(url, ok, fail){
   var xhr = new XMLHttpRequest();
   var done = false;
@@ -263,16 +250,21 @@ function getJSON(url, ok, fail){
   xhr.onreadystatechange = function(){
     if (xhr.readyState != 4 || done) return;
     done = true;
+    var h = null;
+    try { h = xhr.getResponseHeader("Date"); } catch (e) {}
+    if (h) {
+      var srv = Date.parse(h);
+      if (srv && !isNaN(srv)) timeOffset = srv - new Date().getTime();
+    }
     if (xhr.status != 200) { fail(); return; }
     var o;
     try { o = JSON.parse(xhr.responseText); } catch (e) { fail(); return; }
     ok(o);
   };
-  window.setTimeout(function(){ if (!done) { done = true; fail(); } }, 6000);
+  window.setTimeout(function(){ if (!done) { done = true; fail(); } }, 8000);
   try { xhr.send(null); } catch (e) { if (!done) { done = true; fail(); } }
 }
 
-/* 先走自家服务器的代理；没有服务器（静态托管）就直连 open-meteo */
 function loadWeather(){
   if (weatherBusy) return;
   weatherBusy = true;
@@ -298,7 +290,6 @@ function loadWeather(){
   });
 }
 
-/* 有服务器时用服务器时间校准设备时钟，没有就用设备时钟 */
 function syncTime(after){
   var ts = new Date().getTime();
   getJSON("/api/now?_=" + ts, function(o){
@@ -307,17 +298,28 @@ function syncTime(after){
   }, after);
 }
 
-function tick(){
+function tick(force){
   var nowMs = new Date().getTime();
-  /* 定时器晚了 4 秒以上 = 设备刚从休眠被唤醒：立即重新校时、补天气 */
-  var woke = lastTick && (nowMs - lastTick > 4000);
+  /* 定时器晚了 15 秒以上 = 设备刚从休眠被唤醒 */
+  var woke = force || (lastTick && (nowMs - lastTick > 15000));
   lastTick = nowMs;
   var d = nowDate();
   var key = d.getFullYear() + "/" + d.getMonth() + "/" + d.getDate();
-  if (key != curDayKey) { curDayKey = key; renderStatic(d); renderClock(d, true); woke = true; }
-  else renderClock(d, woke);
-  if (woke) { syncTime(function(){}); loadWeather(); }
-  else if (nowMs - weatherAt > 1800000) loadWeather();
+  if (key != curDayKey) {
+    curDayKey = key;
+    renderStatic(d);
+    renderClock(d, true);
+    woke = true;
+  } else {
+    renderClock(d, !!woke);
+  }
+  if (woke) {
+    syncTime(function(){});
+    if (weatherAt && nowMs - weatherAt > 1800000) loadWeather();
+    else if (!weatherAt) loadWeather();
+  } else if (nowMs - weatherAt > WEATHER_TTL) {
+    loadWeather();
+  }
 }
 
 var booted = false;
@@ -329,7 +331,7 @@ function boot(){
   renderStatic(d);
   renderClock(d, true);
   lastTick = new Date().getTime();
-  window.setInterval(tick, 1000);
+  window.setInterval(function(){ tick(false); }, 5000);
   loadWeather();
   syncTime(function(){
     var d2 = nowDate();
@@ -337,6 +339,15 @@ function boot(){
     if (k2 != curDayKey) { curDayKey = k2; renderStatic(d2); }
     renderClock(d2, true);
   });
+
+  if (document.addEventListener) {
+    document.addEventListener("visibilitychange", function(){
+      if (!document.hidden) tick(true);
+    }, false);
+  }
+  if (window.addEventListener) {
+    window.addEventListener("focus", function(){ tick(true); }, false);
+  }
 }
 
 syncTime(boot);
