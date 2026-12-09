@@ -11,7 +11,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;
               "Heiti SC","Droid Sans Fallback",sans-serif;
   -webkit-text-size-adjust:100%;}
 body{height:100%;overflow:hidden;}
-.scr{position:absolute;top:0;left:50%;width:600px;margin-left:-300px;height:676px;}
+.scr{pointer-events:none;position:absolute;top:0;left:50%;width:600px;margin-left:-300px;height:676px;}
 .date{position:absolute;top:16px;left:0;right:0;text-align:center;
   font-size:32px;line-height:38px;font-weight:700;letter-spacing:1px;}
 .date .sep{font-weight:400;padding:0 6px;}
@@ -63,40 +63,37 @@ body{height:100%;overflow:hidden;}
   font-size:18px;line-height:24px;letter-spacing:2px;color:#333;}
 
 /* ---------- 横放模式：整张竖版画布顺时针旋 90° ---------- */
-/* 设计稿 600x676；顺时针旋转后稿的 x 轴变画布 y 轴、稿的 y 轴变画布 x 轴，
-   映射关系 (x,y) -> (600-y, x)。Kindle 浏览器工具栏遮住画布顶部约 112px，
-   对应稿子左侧 112px，所以横版内容一律从 x>=112 起排。 */
-body.land .scr{width:676px;height:600px;left:0;top:0;margin-left:0;
+/* 稿 x 轴 -> 画布 y 轴，稿 y 轴 -> 画布 x 轴，映射 (x,y) -> (600-y, x) */
+body.land .scr{width:676px;height:600px;left:600px;top:0;margin-left:0;
   -webkit-transform-origin:0 0;transform-origin:0 0;
-  -webkit-transform:translate(600px,0) rotate(90deg);
-  transform:translate(600px,0) rotate(90deg);}
-body.land .date{top:20px;left:112px;right:0;font-size:30px;line-height:36px;}
-body.land .clock{top:60px;left:112px;right:0;font-size:142px;line-height:142px;}
-body.land .r1{top:224px;left:124px;right:12px;}
-body.land .wx{top:238px;left:124px;right:12px;height:96px;}
-body.land .wxd{top:340px;left:124px;right:12px;font-size:23px;line-height:30px;}
-body.land .r2{top:382px;left:124px;right:12px;}
-body.land .yj{left:124px;right:12px;height:46px;line-height:46px;font-size:26px;}
+  -webkit-transform:rotate(90deg);transform:rotate(90deg);}
+body.land .date{top:18px;left:20px;right:20px;font-size:32px;line-height:38px;}
+body.land .clock{top:60px;left:20px;right:20px;font-size:148px;line-height:148px;}
+body.land .r1{top:222px;left:32px;right:32px;}
+body.land .wx{top:236px;left:32px;right:32px;height:100px;}
+body.land .wxd{top:340px;left:32px;right:32px;font-size:23px;line-height:30px;}
+body.land .r2{top:380px;left:32px;right:32px;}
+body.land .yj{left:32px;right:32px;height:46px;line-height:46px;font-size:26px;}
 body.land .yj.y{top:392px;}
-body.land .yj.j{top:440px;}
+body.land .yj.j{top:442px;}
 body.land .yj .k{width:42px;height:32px;line-height:32px;font-size:22px;margin-right:12px;
   vertical-align:6px;}
-body.land .r3{top:490px;left:124px;right:12px;}
-body.land .jq{top:498px;left:112px;right:0;font-size:27px;line-height:36px;}
-body.land .jq b{font-size:30px;}
-body.land .poem{top:540px;left:124px;right:12px;font-size:20px;line-height:26px;}
-body.land .foot{top:568px;left:112px;right:0;font-size:17px;line-height:22px;}
+body.land .r3{top:492px;left:32px;right:32px;}
+body.land .jq{top:500px;left:20px;right:20px;font-size:28px;line-height:36px;}
+body.land .jq b{font-size:32px;}
+body.land .poem{top:544px;left:32px;right:32px;font-size:21px;line-height:28px;}
+body.land .foot{top:572px;left:20px;right:20px;font-size:18px;line-height:24px;}
 
-/* 横竖切换按钮：不参与旋转，钉在屏幕右上角、工具栏下沿 */
-.btn{position:absolute;top:54px;right:6px;width:50px;height:40px;
+/* 横竖切换按钮：层级抬到最上，不参与旋转 */
+.btn{position:absolute;top:54px;right:6px;width:56px;height:44px;z-index:1000;
   border:2px solid #000;background:#fff;color:#000;
-  font-size:21px;line-height:36px;text-align:center;font-weight:700;}
-body.land .btn{top:116px;right:8px;}
+  font-size:21px;line-height:40px;text-align:center;font-weight:700;}
+body.land .btn{top:604px;left:10px;right:auto;}
 </style>
 </head>
 <body>
 
-<div class="btn" id="d_btn" onclick="setLand(!landMode)">横</div>
+<div class="btn" id="d_btn" onclick="toggleLand()">横</div>
 
 <div class="scr">
   <div class="date" id="d_date">12月6日 星期日 · 农历十月廿八</div>
@@ -335,6 +332,10 @@ function setLand(on){
   var b = document.getElementById("d_btn");
   if (b) b.innerHTML = landMode ? "竖" : "横";
   try { window.localStorage.setItem("alm_land", landMode ? "1" : "0"); } catch (e) {}
+}
+
+function toggleLand(){
+  try { setLand(!landMode); } catch (e) {}
 }
 
 function tick(force){
