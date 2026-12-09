@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>黄历</title>
 <style>
+html{height:100%;overflow:hidden;}
 html,body{margin:0;padding:0;background:#fff;color:#000;
   font-family:"PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",
               "Heiti SC","Droid Sans Fallback",sans-serif;
   -webkit-text-size-adjust:100%;}
-body{height:100%;overflow-y:hidden;}
+body{height:100%;overflow:hidden;}
 .scr{position:absolute;top:0;left:50%;width:600px;margin-left:-300px;height:676px;}
 .date{position:absolute;top:16px;left:0;right:0;text-align:center;
   font-size:32px;line-height:38px;font-weight:700;letter-spacing:1px;}
@@ -62,8 +63,9 @@ body{height:100%;overflow-y:hidden;}
   font-size:18px;line-height:24px;letter-spacing:2px;color:#333;}
 
 /* ---------- 横放模式：整张竖版画布顺时针旋 90° ---------- */
-/* 设计稿 600x676 旋转后占 600x676；稿的 x 轴变成画布的 y 轴，稿的 y 轴变成画布的 x 轴。 */
-/* Kindle 浏览器工具栏遮住画布顶部约 112px，对应稿子左侧 112px，所以横版内容从 x=112 起排。 */
+/* 设计稿 600x676；顺时针旋转后稿的 x 轴变画布 y 轴、稿的 y 轴变画布 x 轴，
+   映射关系 (x,y) -> (600-y, x)。Kindle 浏览器工具栏遮住画布顶部约 112px，
+   对应稿子左侧 112px，所以横版内容一律从 x>=112 起排。 */
 body.land .scr{width:676px;height:600px;left:0;top:0;margin-left:0;
   -webkit-transform-origin:0 0;transform-origin:0 0;
   -webkit-transform:translate(600px,0) rotate(90deg);
@@ -85,7 +87,7 @@ body.land .jq b{font-size:30px;}
 body.land .poem{top:540px;left:124px;right:12px;font-size:20px;line-height:26px;}
 body.land .foot{top:568px;left:112px;right:0;font-size:17px;line-height:22px;}
 
-/* 横竖切换按钮，固定在画布右上角空白处，不跟着旋转 */
+/* 横竖切换按钮：不参与旋转，钉在屏幕右上角、工具栏下沿 */
 .btn{position:absolute;top:54px;right:6px;width:50px;height:40px;
   border:2px solid #000;background:#fff;color:#000;
   font-size:21px;line-height:36px;text-align:center;font-weight:700;}
