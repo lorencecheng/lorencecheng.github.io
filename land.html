@@ -5,110 +5,113 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>黄历 横</title>
 <style>
-html{height:100%;overflow:hidden;}
-html,body{margin:0;padding:0;background:#fff;color:#000;
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#000;
   font-family:"PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",
               "Heiti SC","Droid Sans Fallback",sans-serif;
   -webkit-text-size-adjust:100%;}
-body{height:100%;overflow:hidden;}
 
-/* 两栏版心：600x346，整块垂直居中 */
-.scr{pointer-events:none;position:absolute;top:50%;left:50%;
-  width:600px;height:346px;margin-left:-300px;margin-top:-173px;}
-.dark .date span{display:block;}
+/* 视口 600x688 里放一块 688x600 的横版，旋转 -90deg 后正好铺满 */
+.wrap{position:absolute;left:0;top:0;width:600px;height:688px;overflow:hidden;}
+.rot{position:absolute;left:0;top:0;width:688px;height:600px;
+  -webkit-transform-origin:0 0;transform-origin:0 0;
+  -webkit-transform:translate(0,688px) rotate(-90deg);
+  transform:translate(0,688px) rotate(-90deg);}
 
-.date{position:absolute;top:6px;left:20px;width:280px;
-  font-size:25px;line-height:34px;font-weight:700;letter-spacing:1px;}
+.date{position:absolute;top:0;left:32px;width:340px;
+  font-size:26px;line-height:36px;font-weight:700;letter-spacing:1px;}
 .date span{display:block;}
 .date .sep{display:none;}
 
-.clock{position:absolute;top:84px;left:20px;
-  font-size:88px;line-height:88px;font-weight:700;letter-spacing:-2px;}
-.clock .colon{padding:0 2px;}
+.clock{position:absolute;top:78px;left:28px;
+  font-size:104px;line-height:104px;font-weight:700;letter-spacing:-3px;}
 
 .rule{position:absolute;border-top:2px solid #000;}
-.r1{top:186px;left:20px;right:320px;}
-.r2{display:none;}
-.r3{top:134px;left:320px;right:20px;}
+.r1{top:200px;left:32px;width:340px;}
+.r3{top:136px;left:396px;width:260px;}
 
-.wx{position:absolute;top:196px;left:20px;height:96px;}
-.wx .ico{position:relative;display:inline-block;width:106px;height:96px;
-  vertical-align:top;margin-right:10px;}
-.wx .icw{position:absolute;left:0;top:0;width:106px;height:96px;}
+.wx{position:absolute;top:222px;left:32px;height:110px;}
+.wx .ico{position:relative;display:inline-block;width:118px;height:110px;
+  vertical-align:top;margin-right:12px;}
+.wx .icw{position:absolute;left:0;top:0;width:118px;height:110px;}
 .wx .ico b,.wx .ico i{position:absolute;display:block;background:#000;}
-.wx .ico .dk{left:30px;top:17px;width:46px;height:46px;border-radius:23px;}
-.wx .ico .ray{left:51px;top:0;width:4px;height:14px;border-radius:2px;
-  -webkit-transform-origin:50% 40px;transform-origin:50% 40px;}
-.wx .ico .sc2{left:64px;top:0;width:34px;height:34px;border-radius:17px;}
-.wx .ico .sr2{left:79px;top:-12px;width:4px;height:10px;border-radius:2px;
-  -webkit-transform-origin:50% 29px;transform-origin:50% 29px;}
-.wx .ico .c1{left:4px;top:48px;width:94px;height:32px;border-radius:16px;}
-.wx .ico .c2{left:14px;top:32px;width:42px;height:42px;border-radius:21px;}
-.wx .ico .c3{left:50px;top:38px;width:34px;height:34px;border-radius:17px;}
-.wx .ico .dr{top:78px;width:5px;height:15px;border-radius:2px;
+.wx .ico .dk{left:33px;top:19px;width:52px;height:52px;border-radius:26px;}
+.wx .ico .ray{left:57px;top:0;width:4px;height:15px;border-radius:2px;
+  -webkit-transform-origin:50% 45px;transform-origin:50% 45px;}
+.wx .ico .sc2{left:71px;top:2px;width:38px;height:38px;border-radius:19px;}
+.wx .ico .sr2{left:88px;top:-11px;width:4px;height:11px;border-radius:2px;
+  -webkit-transform-origin:50% 32px;transform-origin:50% 32px;}
+.wx .ico .c1{left:4px;top:55px;width:106px;height:36px;border-radius:18px;}
+.wx .ico .c2{left:16px;top:36px;width:48px;height:48px;border-radius:24px;}
+.wx .ico .c3{left:56px;top:43px;width:38px;height:38px;border-radius:19px;}
+.wx .ico .dr{top:88px;width:6px;height:17px;border-radius:3px;
   -webkit-transform:rotate(20deg);transform:rotate(20deg);}
-.wx .ico .sn{top:82px;width:7px;height:7px;border-radius:4px;}
-.wx .ico .fg{left:6px;width:92px;height:6px;border-radius:3px;}
-.wx .t{display:inline-block;font-size:54px;font-weight:700;line-height:96px;
+.wx .ico .sn{top:93px;width:8px;height:8px;border-radius:4px;}
+.wx .ico .fg{left:6px;width:106px;height:7px;border-radius:4px;}
+.wx .t{display:inline-block;font-size:60px;font-weight:700;line-height:110px;
   vertical-align:top;letter-spacing:0;}
-.wx .wd{display:inline-block;font-size:26px;font-weight:700;line-height:96px;
-  vertical-align:top;margin-left:10px;letter-spacing:2px;}
+.wx .wd{display:inline-block;font-size:28px;font-weight:700;line-height:110px;
+  vertical-align:top;margin-left:12px;letter-spacing:2px;}
 
-.wxd{position:absolute;top:292px;left:20px;right:320px;
-  font-size:20px;line-height:28px;letter-spacing:1px;}
+.wxd{position:absolute;top:350px;left:32px;width:340px;
+  font-size:22px;line-height:32px;letter-spacing:1px;}
 .wx2{display:block;margin-left:-1em;}
 
-.yj{position:absolute;left:320px;right:20px;line-height:32px;
-  font-size:20px;letter-spacing:1px;}
-.yj.y{top:6px;}
-.yj.j{top:70px;}
-.yj .k{display:inline-block;width:40px;height:26px;line-height:26px;text-align:center;
-  font-size:18px;font-weight:700;background:#000;color:#fff;margin-right:10px;
-  vertical-align:3px;}
-.yj .v{vertical-align:3px;}
+.yj{position:absolute;left:396px;width:260px;line-height:34px;
+  font-size:22px;letter-spacing:1px;}
+.yj.y{top:0;}
+.yj.j{top:66px;}
+.yj .k{display:inline-block;width:42px;height:28px;line-height:28px;text-align:center;
+  font-size:19px;font-weight:700;background:#000;color:#fff;margin-right:10px;
+  vertical-align:4px;}
+.yj .v{vertical-align:4px;}
 
-.jq{position:absolute;top:142px;left:320px;right:20px;
-  font-size:20px;line-height:30px;letter-spacing:1px;}
-.jq b{font-size:26px;font-weight:700;}
+.jq{position:absolute;top:152px;left:396px;width:260px;
+  font-size:21px;line-height:32px;letter-spacing:1px;}
+.jq b{font-size:28px;font-weight:700;}
 .dot{display:none;}
 .jq2{display:block;}
 
-.poem{position:absolute;top:214px;left:320px;right:20px;
-  font-size:18px;line-height:24px;letter-spacing:0;}
+.poem{position:absolute;top:250px;left:396px;width:260px;
+  font-size:20px;line-height:28px;}
 .p1,.p2{display:block;}
 
-.foot{position:absolute;top:274px;left:320px;right:20px;
-  font-size:16px;line-height:22px;letter-spacing:1px;color:#333;}
+.foot{position:absolute;top:340px;left:396px;width:260px;
+  font-size:17px;line-height:24px;letter-spacing:1px;color:#333;}
 
-/* 右下角按钮：回到竖版页 */
-.btn{display:block;text-decoration:none;position:absolute;bottom:14px;right:10px;
-  width:56px;height:44px;z-index:1000;
+/* 内容区 688x440，垂直居中 */
+.inner{position:absolute;left:0;top:80px;width:688px;height:440px;}
+
+/* 阅读方向上的右上角按钮：回竖版 */
+.btn{display:block;text-decoration:none;position:absolute;top:8px;right:8px;
+  width:58px;height:46px;z-index:1000;
   border:2px solid #000;background:#fff;color:#000;
-  font-size:21px;line-height:40px;text-align:center;font-weight:700;}
+  font-size:22px;line-height:42px;text-align:center;font-weight:700;}
 </style>
 </head>
 <body>
+<div class="wrap">
+  <div class="rot">
+    <a class="btn" id="d_btn" href="index.html">竖</a>
 
-<a class="btn" id="d_btn" href="index.html">竖</a>
+  <div class="inner">
+    <div class="date" id="d_date"><span id="d_date1">12月9日 星期三</span><span class="sep">·</span><span id="d_date2">农历冬月初一</span></div>
+    <div class="clock"><span id="d_h">--</span><span class="colon">:</span><span id="d_m">--</span></div>
+    <div class="rule r1"></div>
 
-<div class="scr">
-  <div class="date" id="d_date"><span id="d_date1">12月6日 星期日</span><span class="sep">·</span><span id="d_date2">农历十月廿八</span></div>
-  <div class="clock"><span id="d_h">--</span><span class="colon">:</span><span id="d_m">--</span></div>
-  <div class="rule r1"></div>
+    <div class="wx">
+      <span class="ico" id="d_ico"></span><span class="t" id="d_temp">--</span><span class="wd" id="d_word"></span>
+    </div>
+    <div class="wxd" id="d_wxd">&nbsp;</div>
 
-  <div class="wx">
-    <span class="ico" id="d_ico"></span><span class="t" id="d_temp">--</span><span class="wd" id="d_word"></span>
+    <div class="yj y"><span class="k">宜</span><span class="v" id="d_yi"></span></div>
+    <div class="yj j"><span class="k">忌</span><span class="v" id="d_ji"></span></div>
+    <div class="rule r3"></div>
+
+    <div class="jq" id="d_jq">&nbsp;</div>
+    <div class="poem" id="d_poem">&nbsp;</div>
+    <div class="foot" id="d_foot">&nbsp;</div>
   </div>
-  <div class="wxd" id="d_wxd">&nbsp;</div>
-  <div class="rule r2"></div>
-
-  <div class="yj y"><span class="k">宜</span><span class="v" id="d_yi"></span></div>
-  <div class="yj j"><span class="k">忌</span><span class="v" id="d_ji"></span></div>
-  <div class="rule r3"></div>
-
-  <div class="jq" id="d_jq">&nbsp;</div>
-  <div class="poem" id="d_poem">&nbsp;</div>
-  <div class="foot" id="d_foot">&nbsp;</div>
+  </div>
 </div>
 
 <script src="lunar.js"></script>
@@ -160,13 +163,15 @@ function nowDate(){
                   u.getUTCHours(), u.getUTCMinutes(), u.getUTCSeconds());
 }
 
-function pickWords(arr){
-  var out = [], len = 0, k, w;
+function pickWords(arr, cap){
+  cap = cap || 12;
+  var out = [], len = 0, k, w, step;
   for (k = 0; k < arr.length && out.length < 4; k++) {
     w = arr[k];
-    if (out.length >= 2 && len + w.length > 12) break;
+    step = w.length + (out.length ? 1 : 0);
+    if (out.length >= 1 && len + step > cap) break;
     out.push(w);
-    len += w.length;
+    len += step;
   }
   return out.join("　");
 }
@@ -193,8 +198,8 @@ function renderStatic(d){
 
   setText("d_date1", (d.getMonth() + 1) + "月" + d.getDate() + "日 " + DOWCN[d.getDay()]);
   setText("d_date2", "农历" + lunarMon + "月" + lunarDay);
-  setText("d_yi", pickWords(yi));
-  setText("d_ji", pickWords(ji));
+  setText("d_yi", pickWords(yi, 8));
+  setText("d_ji", pickWords(ji, 8));
 
   var todayJq = "";
   try { todayJq = l.getJieQi(); } catch (e) {}
@@ -230,7 +235,7 @@ function wxIcon(code){
   function cloud(){ return '<b class="c1"></b><b class="c2"></b><b class="c3"></b>'; }
   function fall(cls){
     var t = cloud();
-    for (i = 0; i < 3; i++) t += '<i class="' + cls + '" style="left:' + (26 + i * 26) + 'px"></i>';
+    for (i = 0; i < 3; i++) t += '<i class="' + cls + '" style="left:' + (28 + i * 29) + 'px"></i>';
     return t;
   }
   if (c === 0) {
@@ -247,8 +252,8 @@ function wxIcon(code){
     return wrap(s + cloud());
   }
   if (c === 45 || c === 48) {
-    return wrap('<i class="fg" style="top:26px"></i><i class="fg" style="top:44px"></i>' +
-                '<i class="fg" style="top:62px"></i>');
+    return wrap('<i class="fg" style="top:30px"></i><i class="fg" style="top:50px"></i>' +
+                '<i class="fg" style="top:70px"></i>');
   }
   if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) return wrap(fall("dr"));
   if ((c >= 71 && c <= 77) || c === 85 || c === 86) return wrap(fall("sn"));
@@ -263,7 +268,7 @@ function applyWeather(w){
   setText("d_temp", w.temp + "°");
   setText("d_word", desc);
   setText("d_wxd", "体感 " + w.feel + "°　湿度 " + w.hum + "%" +
-          '<span class="wx2">　今天 ' + w.high + "° / " + w.low + "°</span>");
+          '<span class="wx2">今天 ' + w.high + "° / " + w.low + "°</span>");
   var ic = document.getElementById("d_ico");
   if (ic) ic.innerHTML = wxIcon(w.code);
   renderClock(nowDate(), true);
