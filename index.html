@@ -62,41 +62,19 @@ body{height:100%;overflow:hidden;}
 .foot{position:absolute;top:652px;left:0;right:0;text-align:center;
   font-size:18px;line-height:24px;letter-spacing:2px;color:#333;}
 
-/* ---------- 横放模式：整张竖版画布顺时针旋 90° ---------- */
-/* 稿 x 轴 -> 画布 y 轴，稿 y 轴 -> 画布 x 轴，映射 (x,y) -> (600-y, x) */
-body.land .scr{width:676px;height:600px;left:600px;top:0;margin-left:0;
-  -webkit-transform-origin:0 0;transform-origin:0 0;
-  -webkit-transform:rotate(90deg);transform:rotate(90deg);}
-body.land .date{top:18px;left:20px;right:20px;font-size:32px;line-height:38px;}
-body.land .clock{top:60px;left:20px;right:20px;font-size:148px;line-height:148px;}
-body.land .r1{top:222px;left:32px;right:32px;}
-body.land .wx{top:236px;left:32px;right:32px;height:100px;}
-body.land .wxd{top:340px;left:32px;right:32px;font-size:23px;line-height:30px;}
-body.land .r2{top:380px;left:32px;right:32px;}
-body.land .yj{left:32px;right:32px;height:46px;line-height:46px;font-size:26px;}
-body.land .yj.y{top:392px;}
-body.land .yj.j{top:442px;}
-body.land .yj .k{width:42px;height:32px;line-height:32px;font-size:22px;margin-right:12px;
-  vertical-align:6px;}
-body.land .r3{top:492px;left:32px;right:32px;}
-body.land .jq{top:500px;left:20px;right:20px;font-size:28px;line-height:36px;}
-body.land .jq b{font-size:32px;}
-body.land .poem{top:544px;left:32px;right:32px;font-size:21px;line-height:28px;}
-body.land .foot{top:572px;left:20px;right:20px;font-size:18px;line-height:24px;}
-
-/* 横竖切换按钮：层级抬到最上，不参与旋转 */
-.btn{position:absolute;top:54px;right:6px;width:56px;height:44px;z-index:1000;
+/* 右上角按钮：跳到横版页 */
+.btn{display:block;text-decoration:none;position:absolute;top:54px;right:6px;
+  width:56px;height:44px;z-index:1000;
   border:2px solid #000;background:#fff;color:#000;
   font-size:21px;line-height:40px;text-align:center;font-weight:700;}
-body.land .btn{top:604px;left:10px;right:auto;}
 </style>
 </head>
 <body>
 
-<div class="btn" id="d_btn" onclick="toggleLand()">横</div>
+<a class="btn" id="d_btn" href="land.html">横</a>
 
 <div class="scr">
-  <div class="date" id="d_date">12月6日 星期日 · 农历十月廿八</div>
+  <div class="date" id="d_date"><span id="d_date1">12月6日 星期日</span><span class="sep">·</span><span id="d_date2">农历十月廿八</span></div>
   <div class="clock"><span id="d_h">--</span><span class="colon">:</span><span id="d_m">--</span></div>
   <div class="rule r1"></div>
 
@@ -154,7 +132,6 @@ var weatherAt = 0;
 var weatherBusy = false;
 var curDayKey = "";
 var lastMin = "";
-var landMode = false;
 
 var WEATHER_TTL = 3 * 3600 * 1000;
 
@@ -196,8 +173,8 @@ function renderStatic(d){
     nextDate = so.getMonth() + "." + p2(so.getDay());
   } catch (e) {}
 
-  setText("d_date", (d.getMonth() + 1) + "月" + d.getDate() + "日 " + DOWCN[d.getDay()] +
-          '<span class="sep">·</span>农历' + lunarMon + "月" + lunarDay);
+  setText("d_date1", (d.getMonth() + 1) + "月" + d.getDate() + "日 " + DOWCN[d.getDay()]);
+  setText("d_date2", "农历" + lunarMon + "月" + lunarDay);
   setText("d_yi", pickWords(yi));
   setText("d_ji", pickWords(ji));
 
@@ -208,10 +185,12 @@ function renderStatic(d){
   } else {
     var tmr = new Date(d.getTime() + 86400000);
     var pre = (nextDate == (tmr.getMonth() + 1) + "." + p2(tmr.getDate())) ? "明日 " : "";
-    setText("d_jq", "下一个节气 <b>" + nextJq + "</b> · " + pre + nextDate);
+    setText("d_jq", "下一个节气 <b>" + nextJq + "</b>" +
+            '<span class="dot"> · </span><span class="jq2">' + pre + nextDate + "</span>");
   }
 
-  setText("d_poem", CP[0] + "，" + CP[1] + "。");
+  setText("d_poem", '<span class="p1">' + CP[0] + "，</span>" +
+                     '<span class="p2">' + CP[1] + "。</span>");
   setText("d_foot", "冲" + chong + " · 煞" + sha + " · " + l.getYearInGanZhi() + "年" + l.getYearShengXiao());
 }
 
@@ -265,7 +244,8 @@ function applyWeather(w){
   var desc = WCODE[w.code] || "多云";
   setText("d_temp", w.temp + "°");
   setText("d_word", desc);
-  setText("d_wxd", "体感 " + w.feel + "°　湿度 " + w.hum + "%　今天 " + w.high + "° / " + w.low + "°");
+  setText("d_wxd", "体感 " + w.feel + "°　湿度 " + w.hum + "%" +
+          '<span class="wx2">　今天 ' + w.high + "° / " + w.low + "°</span>");
   var ic = document.getElementById("d_ico");
   if (ic) ic.innerHTML = wxIcon(w.code);
   renderClock(nowDate(), true);
@@ -326,18 +306,6 @@ function syncTime(after){
   }, after);
 }
 
-function setLand(on){
-  landMode = !!on;
-  try { document.body.className = landMode ? "land" : ""; } catch (e) {}
-  var b = document.getElementById("d_btn");
-  if (b) b.innerHTML = landMode ? "竖" : "横";
-  try { window.localStorage.setItem("alm_land", landMode ? "1" : "0"); } catch (e) {}
-}
-
-function toggleLand(){
-  try { setLand(!landMode); } catch (e) {}
-}
-
 function tick(force){
   var nowMs = new Date().getTime();
   var woke = force || (lastTick && (nowMs - lastTick > 15000));
@@ -388,12 +356,6 @@ function boot(){
     window.addEventListener("focus", function(){ tick(true); }, false);
   }
 }
-
-/* 记住上次的横竖；也支持 ?land=1 直接进横版 */
-var wantLand = false;
-if (/[?&]land=1/.test(location.search)) wantLand = true;
-try { if (window.localStorage && window.localStorage.getItem("alm_land") == "1") wantLand = true; } catch (e) {}
-setLand(wantLand);
 
 syncTime(boot);
 window.setTimeout(boot, 3000);
