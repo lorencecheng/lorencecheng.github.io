@@ -25,7 +25,8 @@ body{height:100%;overflow:hidden;}
 .wx{position:absolute;top:250px;left:56px;right:0;height:100px;}
 .wx .ico{position:relative;display:inline-block;width:106px;height:96px;
   vertical-align:top;margin-right:10px;}
-.wx .icw{position:absolute;left:0;top:0;width:106px;height:96px;}
+.wx .icw{position:absolute;left:0;top:0;width:106px;height:96px;
+  -webkit-transition:top .35s linear;transition:top .35s linear;}
 .wx .ico b,.wx .ico i{position:absolute;display:block;background:#000;}
 .wx .ico .dk{left:30px;top:17px;width:46px;height:46px;border-radius:23px;}
 .wx .ico .ray{left:51px;top:0;width:4px;height:14px;border-radius:2px;
@@ -394,6 +395,18 @@ function boot(){
   renderStatic(d);
   renderClock(d, true);
   lastTick = new Date().getTime();
+  /* 可见动效：冒号秒闪 + 天气图标慢呼吸（电子墨水只能靠离散状态切换显出"动"） */
+  var colonLit = true, bobUp = false;
+  window.setInterval(function(){
+    var c = document.querySelector(".clock .colon");
+    if (c) c.style.opacity = colonLit ? "1" : "0.08";
+    colonLit = !colonLit;
+  }, 1000);
+  window.setInterval(function(){
+    var ic = document.querySelector(".wx .icw");
+    if (ic) ic.style.top = bobUp ? "-4px" : "0px";
+    bobUp = !bobUp;
+  }, 5000);
   window.setInterval(function(){ tick(false); }, 5000);
   window.setInterval(loadTank, 300000);
   loadTank();
