@@ -237,15 +237,16 @@ function wxIcon(code){
   return wrap(cloud());
 }
 
+var lastW = null;
 function applyWeather(w){
+  lastW = w;
   var ov = location.search.match(/[?&]wx=(\d+)/);
   if (ov) w.code = ov[1] * 1;
   weatherAt = new Date().getTime();
   var desc = WCODE[w.code] || "多云";
   setText("d_temp", w.temp + "°");
   setText("d_word", desc);
-  setText("d_wxd", "体感 " + w.feel + "°　湿度 " + w.hum + "%" +
-          '<span class="wx2">　今天 ' + w.high + "° / " + w.low + "°</span>");
+  paintTank();
   var ic = document.getElementById("d_ico");
   if (ic) ic.innerHTML = wxIcon(w.code);
   renderClock(nowDate(), true);
@@ -329,6 +330,31 @@ function tick(force){
   }
 }
 
+
+var TANK_URL = "https://raw.githubusercontent.com/lorencecheng/lorencecheng.github.io/main/tank.json";
+var tankT = null;
+function applyTank(o){
+  if (!o || typeof o.t != "number") return;
+  tankT = o.t;
+  paintTank();
+}
+function loadTank(){
+  var cb = Math.floor(new Date().getTime() / 60000);
+  getJSON(TANK_URL + "?x=" + cb, applyTank, function(){
+    getJSON("tank.json?x=" + cb, applyTank, function(){});
+  });
+}
+
+function paintTank(){
+  var e = document.getElementById("d_wxd");
+  if (!e) return;
+  var w = (typeof lastW != "undefined") ? lastW : null;
+  if (!w) return;
+  var pre = (tankT === null) ? "" : ("鱼缸 " + tankT + "°　");
+  e.innerHTML = pre + "体感 " + w.feel + "°　湿度 " + w.hum + "%" +
+                '<span class="wx2">　今天 ' + w.high + "° / " + w.low + "°</span>";
+}
+
 var booted = false;
 function boot(){
   if (booted) return;
@@ -339,6 +365,8 @@ function boot(){
   renderClock(d, true);
   lastTick = new Date().getTime();
   window.setInterval(function(){ tick(false); }, 5000);
+  window.setInterval(loadTank, 300000);
+  loadTank();
   loadWeather();
   syncTime(function(){
     var d2 = nowDate();
