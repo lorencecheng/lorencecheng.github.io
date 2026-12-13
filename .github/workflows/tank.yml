@@ -1,0 +1,44 @@
+name: tank-temp
+
+on:
+  schedule:
+    - cron: '6,16,26,36,46,56 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: tank
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install mijiaAPI
+        run: pip install --quiet mijiaAPI==5.0.0
+
+      - name: Fetch water temperature
+        env:
+          MI_AUTH: ${{ secrets.MI_AUTH }}
+        run: python tank_fetch.py
+
+      - name: Commit tank.json
+        run: |
+          git config user.name "tank-bot"
+          git config user.email "tank-bot@users.noreply.github.com"
+          git add tank.json
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "chore(tank): $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
