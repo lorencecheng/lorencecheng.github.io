@@ -395,18 +395,13 @@ function boot(){
   renderStatic(d);
   renderClock(d, true);
   lastTick = new Date().getTime();
-  /* 可见动效：冒号秒闪 + 天气图标慢呼吸（电子墨水只能靠离散状态切换显出"动"） */
-  var colonLit = true, bobUp = false;
-  window.setInterval(function(){
-    var c = document.querySelector(".clock .colon");
-    if (c) c.style.opacity = colonLit ? "1" : "0.08";
-    colonLit = !colonLit;
-  }, 1000);
+  /* 克制的动效：冒号常亮不闪；天气图标每 12 秒极缓起伏 3px */
+  var bobUp = false;
   window.setInterval(function(){
     var ic = document.querySelector(".wx .icw");
-    if (ic) ic.style.top = bobUp ? "-4px" : "0px";
+    if (ic) ic.style.top = bobUp ? "-3px" : "0px";
     bobUp = !bobUp;
-  }, 5000);
+  }, 12000);
   window.setInterval(function(){ tick(false); }, 5000);
   window.setInterval(loadTank, 300000);
   loadTank();
