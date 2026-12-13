@@ -67,6 +67,18 @@ body{height:100%;overflow:hidden;}
   width:56px;height:44px;z-index:1000;
   border:2px solid #000;background:#fff;color:#000;
   font-size:21px;line-height:40px;text-align:center;font-weight:700;}
+
+/* ===== 电子墨水轻动效：只在“数字变化/刷新”的瞬间动一下，不做无限循环 ===== */
+@-webkit-keyframes flipIn{0%{-webkit-transform:translateY(-14px);opacity:.10}70%{opacity:1}100%{-webkit-transform:translateY(0);opacity:1}}
+@keyframes flipIn{0%{transform:translateY(-14px);opacity:.10}70%{opacity:1}100%{transform:translateY(0);opacity:1}}
+@-webkit-keyframes colonBeat{0%{opacity:1}35%{opacity:.16}100%{opacity:1}}
+@keyframes colonBeat{0%{opacity:1}35%{opacity:.16}100%{opacity:1}}
+.clock.flip #d_m,.clock.flip #d_h{-webkit-animation:flipIn .44s ease-out;animation:flipIn .44s ease-out;}
+.clock.flip .colon{-webkit-animation:colonBeat .52s ease-in-out;animation:colonBeat .52s ease-in-out;}
+.wx .t.moved{-webkit-animation:flipIn .40s ease-out;animation:flipIn .40s ease-out;display:inline-block;}
+.wx .ico.pop{-webkit-animation:icoPopV .5s ease-out;animation:icoPopV .5s ease-out;}
+@-webkit-keyframes icoPopV{0%{-webkit-transform:scale(.86);opacity:.25}100%{-webkit-transform:scale(1);opacity:1}}
+@keyframes icoPopV{0%{transform:scale(.86);opacity:.25}100%{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
@@ -121,6 +133,14 @@ var WCODE = {
 };
 
 function p2(n){ return n < 10 ? "0" + n : "" + n; }
+function beatSel(sel, cls){
+  var el = document.querySelector(sel);
+  if (!el || !el.classList) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  window.setTimeout(function(){ el.classList.remove(cls); }, 900);
+}
 function setText(id, v){
   var e = document.getElementById(id);
   if (e && e.innerHTML != v) e.innerHTML = v;
@@ -200,8 +220,12 @@ function renderClock(d, force){
   var hh = d.getHours();
   if (!force && (hh >= 23 || hh < 7) && (d.getMinutes() % 10) != 0) return;
   lastMin = key;
-  setText("d_h", p2(d.getHours()));
-  setText("d_m", p2(d.getMinutes()));
+  var nh = p2(d.getHours()), nm = p2(d.getMinutes());
+  var eh = document.getElementById("d_h"), em = document.getElementById("d_m");
+  var chg = (eh && eh.innerHTML != nh) || (em && em.innerHTML != nm);
+  setText("d_h", nh);
+  setText("d_m", nm);
+  if (chg) beatSel(".clock", "flip");
 }
 
 function wxIcon(code){
@@ -248,7 +272,13 @@ function applyWeather(w){
   setText("d_word", desc);
   paintTank();
   var ic = document.getElementById("d_ico");
-  if (ic) ic.innerHTML = wxIcon(w.code);
+  if (ic) {
+    var newIc = wxIcon(w.code);
+    if (ic.innerHTML != newIc) {
+      ic.innerHTML = newIc;
+      beatSel(".wx .ico", "pop");
+    }
+  }
   renderClock(nowDate(), true);
 }
 
