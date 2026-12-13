@@ -34,7 +34,8 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
   vertical-align:top;margin-right:6px;
   -webkit-transform:scale(1.28);transform:scale(1.28);
   -webkit-transform-origin:0 0;transform-origin:0 0;}
-.wx .icw{position:absolute;left:0;top:0;width:118px;height:110px;}
+.wx .icw{position:absolute;left:0;top:0;width:118px;height:110px;
+  -webkit-transition:top .35s linear;transition:top .35s linear;}
 .wx .ico b,.wx .ico i{position:absolute;display:block;background:#000;}
 .wx .ico .dk{left:33px;top:19px;width:52px;height:52px;border-radius:26px;}
 .wx .ico .ray{left:57px;top:0;width:4px;height:15px;border-radius:2px;
@@ -49,10 +50,10 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
   -webkit-transform:rotate(20deg);transform:rotate(20deg);}
 .wx .ico .sn{top:93px;width:8px;height:8px;border-radius:4px;}
 .wx .ico .fg{left:6px;width:106px;height:7px;border-radius:4px;}
-.wx .t{display:inline-block;font-size:76px;font-weight:700;line-height:142px;
-  vertical-align:top;letter-spacing:0;}
-.wx .wd{display:inline-block;font-size:32px;font-weight:700;line-height:142px;
-  vertical-align:top;margin-left:14px;letter-spacing:2px;}
+.wx .t{position:absolute;left:150px;top:0;width:112px;font-size:72px;font-weight:700;line-height:142px;
+  letter-spacing:0;}
+.wx .wd{position:absolute;left:280px;top:0;width:96px;white-space:nowrap;
+  font-size:30px;font-weight:700;line-height:142px;letter-spacing:1px;}
 
 .wxd{position:absolute;top:452px;left:32px;width:348px;
   font-size:26px;line-height:40px;letter-spacing:1px;}
@@ -420,6 +421,18 @@ function boot(){
   renderStatic(d);
   renderClock(d, true);
   lastTick = new Date().getTime();
+  /* 可见动效：冒号秒闪 + 天气图标慢呼吸（电子墨水只能靠离散状态切换显出"动"） */
+  var colonLit = true, bobUp = false;
+  window.setInterval(function(){
+    var c = document.querySelector(".clock .colon");
+    if (c) c.style.opacity = colonLit ? "1" : "0.08";
+    colonLit = !colonLit;
+  }, 1000);
+  window.setInterval(function(){
+    var ic = document.querySelector(".wx .icw");
+    if (ic) ic.style.top = bobUp ? "-4px" : "0px";
+    bobUp = !bobUp;
+  }, 5000);
   window.setInterval(function(){ tick(false); }, 5000);
   window.setInterval(loadTank, 300000);
   loadTank();
