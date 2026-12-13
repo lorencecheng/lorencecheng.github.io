@@ -22,7 +22,7 @@ body{height:100%;overflow:hidden;}
 .r1{top:234px;}
 .r2{top:406px;}
 .r3{top:556px;}
-.wx{position:absolute;top:250px;left:56px;right:0;height:100px;}
+.wx{position:absolute;top:242px;left:56px;right:0;height:100px;}
 .wx .ico{position:relative;display:inline-block;width:106px;height:96px;
   vertical-align:top;margin-right:10px;}
 .wx .icw{position:absolute;left:0;top:0;width:106px;height:96px;
@@ -45,8 +45,9 @@ body{height:100%;overflow:hidden;}
   vertical-align:top;letter-spacing:0;}
 .wx .wd{display:inline-block;font-size:38px;font-weight:700;line-height:96px;
   vertical-align:top;margin-left:12px;letter-spacing:2px;}
-.wxd{position:absolute;top:356px;left:28px;right:28px;text-align:center;
-  font-size:24px;line-height:32px;letter-spacing:1px;}
+.wxd{position:absolute;top:338px;left:24px;right:24px;text-align:center;
+  font-size:23px;line-height:30px;letter-spacing:0;}
+.wxd .wx2{display:block;}
 .yj{position:absolute;left:28px;right:28px;height:54px;line-height:54px;
   font-size:28px;white-space:nowrap;}
 .yj.y{top:424px;}
@@ -311,7 +312,7 @@ function loadWeather(){
   var ts = new Date().getTime();
   var OM = "https://api.open-meteo.com/v1/forecast?latitude=22.52&longitude=113.39" +
            "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code" +
-           "&daily=temperature_2m_max,temperature_2m_min&timezone=Asia/Shanghai&forecast_days=1";
+           "&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia/Shanghai&forecast_days=2";
   getJSON("/api/weather?_=" + ts, function(o){
     weatherBusy = false;
     if (o && !o.err) applyWeather(o);
@@ -323,7 +324,9 @@ function loadWeather(){
         applyWeather({
           temp: Math.round(c.temperature_2m), feel: Math.round(c.apparent_temperature),
           hum: Math.round(c.relative_humidity_2m), code: c.weather_code,
-          high: Math.round(dy.temperature_2m_max[0]), low: Math.round(dy.temperature_2m_min[0])
+          high: Math.round(dy.temperature_2m_max[0]), low: Math.round(dy.temperature_2m_min[0]),
+          th: Math.round(dy.temperature_2m_max[1]), tl: Math.round(dy.temperature_2m_min[1]),
+          tc: dy.weather_code[1]
         });
       } catch (e) {}
     }, function(){ weatherBusy = false; });
@@ -382,8 +385,12 @@ function paintTank(){
   var w = (typeof lastW != "undefined") ? lastW : null;
   if (!w) return;
   var pre = (tankT === null) ? "" : ("鱼缸 " + tankT + "°　");
+  var tw = (w.tc !== undefined && WCODE[w.tc]) ? WCODE[w.tc] + " " : "";
+  var nxt = (w.th === undefined || isNaN(w.th)) ? "" :
+      ("明天 " + tw + w.th + "° / " + w.tl + "°");
   e.innerHTML = pre + "体感 " + w.feel + "°　湿度 " + w.hum + "%" +
-                '<span class="wx2">　今天 ' + w.high + "° / " + w.low + "°</span>";
+                '<span class="wx2">今天 ' + w.high + "° / " + w.low + "°" +
+                (nxt ? "　　" + nxt : "") + "</span>";
 }
 
 var booted = false;
