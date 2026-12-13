@@ -81,6 +81,10 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
 /* 内容区 688x440，垂直居中 */
 .inner{position:absolute;left:0;top:80px;width:688px;height:440px;}
 
+
+.tks{position:absolute;top:368px;left:396px;width:260px;
+  font-size:19px;line-height:24px;letter-spacing:1px;color:#333;}
+
 /* 阅读方向上的右上角按钮：回竖版 */
 .btn{display:block;text-decoration:none;position:absolute;top:8px;right:8px;
   width:58px;height:46px;z-index:1000;
@@ -110,6 +114,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
     <div class="jq" id="d_jq">&nbsp;</div>
     <div class="poem" id="d_poem">&nbsp;</div>
     <div class="foot" id="d_foot">&nbsp;</div>
+    <div class="tks">鱼缸 <span id="tw">--</span>°</div>
   </div>
   </div>
 </div>
@@ -265,6 +270,8 @@ function applyWeather(w){
   if (ov) w.code = ov[1] * 1;
   weatherAt = new Date().getTime();
   var desc = WCODE[w.code] || "多云";
+  var SHORT = {"晴间多云":"多云","雷阵雨伴冰雹":"雷雨","强阵雨":"阵雨","强阵雪":"阵雪","毛毛雨":"细雨"};
+  if (SHORT[desc]) desc = SHORT[desc];
   setText("d_temp", w.temp + "°");
   setText("d_word", desc);
   setText("d_wxd", "体感 " + w.feel + "°　湿度 " + w.hum + "%" +
@@ -352,6 +359,26 @@ function tick(force){
   }
 }
 
+
+var TANK_URL = "https://raw.githubusercontent.com/lorencecheng/lorencecheng.github.io/main/tank.json";
+var tankT = null;
+function applyTank(o){
+  if (!o || typeof o.t != "number") return;
+  tankT = o.t;
+  paintTank();
+}
+function loadTank(){
+  var cb = Math.floor(new Date().getTime() / 60000);
+  getJSON(TANK_URL + "?x=" + cb, applyTank, function(){
+    getJSON("tank.json?x=" + cb, applyTank, function(){});
+  });
+}
+
+function paintTank(){
+  var e = document.getElementById("tw");
+  if (e && tankT !== null) e.innerHTML = "" + tankT;
+}
+
 var booted = false;
 function boot(){
   if (booted) return;
@@ -362,6 +389,8 @@ function boot(){
   renderClock(d, true);
   lastTick = new Date().getTime();
   window.setInterval(function(){ tick(false); }, 5000);
+  window.setInterval(loadTank, 300000);
+  loadTank();
   loadWeather();
   syncTime(function(){
     var d2 = nowDate();
