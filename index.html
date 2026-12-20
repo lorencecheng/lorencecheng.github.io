@@ -12,17 +12,18 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
 
 /* 双线书框 */
 .frame{position:absolute;left:12px;top:12px;width:570px;height:658px;border:3px solid #000;}
-.frame2{position:absolute;left:20px;top:20px;width:554px;height:642px;border:2px solid #000;}
+.frame2{position:absolute;left:21px;top:21px;width:554px;height:642px;border:2px solid #000;}
 
-.btn{position:absolute;top:34px;right:36px;width:46px;height:40px;line-height:36px;
+.btn{position:absolute;top:34px;right:35px;width:46px;height:40px;line-height:36px;
   border:2px solid #000;background:#fff;color:#000;text-align:center;
   font-size:20px;text-decoration:none;z-index:9;}
 
-.vpoem{position:absolute;right:36px;top:100px;width:30px;
+.vpoem{position:absolute;right:35px;top:100px;width:30px;
   -webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;
   -webkit-text-orientation:upright;text-orientation:upright;
   font-size:21px;letter-spacing:4px;color:#222;}
-.vmeta{position:absolute;left:34px;top:150px;width:30px;
+.vmeta .tcy{-webkit-text-combine:horizontal;text-combine-upright:all;letter-spacing:0;}
+.vmeta{position:absolute;left:-332px;top:150px;width:400px;
   -webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;
   -webkit-text-orientation:upright;text-orientation:upright;
   font-size:20px;letter-spacing:5px;color:#333;}
@@ -33,21 +34,21 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
   font-size:24px;letter-spacing:12px;text-indent:12px;color:#333;}
 .lunar{position:absolute;left:0;top:100px;width:600px;text-align:center;
   font-size:116px;line-height:116px;font-weight:400;letter-spacing:10px;text-indent:10px;}
-.orn{position:absolute;left:0;top:232px;width:600px;text-align:center;
+.orn{position:absolute;left:0;top:228px;width:600px;text-align:center;
   font-size:25px;line-height:30px;letter-spacing:3px;white-space:nowrap;}
 .orn i{display:inline-block;width:42px;height:0;border-top:2px solid #000;
   vertical-align:middle;margin:0 14px;}
-.clock{position:absolute;left:0;top:272px;width:600px;text-align:center;
-  font-size:92px;line-height:90px;font-weight:700;letter-spacing:0;}
+.clock{position:absolute;left:0;top:264px;width:600px;text-align:center;
+  font-size:98px;line-height:98px;font-weight:700;letter-spacing:0;}
 .clock .colon{padding:0 4px;}
 
 .rule{position:absolute;left:70px;width:460px;border-top:2px solid #000;}
 .r1{top:372px;}
-.r2{top:560px;}
+.r2{top:566px;}
 
 /* 天气 */
 .wx{position:absolute;left:70px;top:386px;width:460px;height:98px;}
-.ico{position:absolute;left:104px;top:0;width:118px;height:110px;
+.ico{position:absolute;left:90px;top:0;width:118px;height:110px;
   -webkit-transform:scale(0.86);transform:scale(0.86);
   -webkit-transform-origin:0 0;transform-origin:0 0;}
 .ico b,.ico i{position:absolute;display:block;background:#000;}
@@ -67,9 +68,9 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
 .ico .sn{top:93px;width:8px;height:8px;border-radius:4px;}
 .ico .fg{left:6px;width:106px;height:7px;border-radius:4px;}
 
-.temp{position:absolute;left:216px;top:0;font-size:62px;font-weight:700;
+.temp{position:absolute;left:202px;top:0;font-size:62px;font-weight:700;
   line-height:96px;letter-spacing:-1px;}
-.word{position:absolute;left:322px;top:0;font-size:30px;letter-spacing:2px;
+.word{position:absolute;left:308px;top:0;font-size:30px;letter-spacing:2px;
   line-height:96px;}
 
 .stat{position:absolute;left:70px;top:494px;width:460px;text-align:center;
@@ -78,8 +79,8 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
 
 .yj{position:absolute;left:70px;width:460px;height:36px;line-height:36px;text-align:center;
   white-space:nowrap;font-size:26px;letter-spacing:2px;}
-.yj.y{top:570px;}
-.yj.j{top:606px;}
+.yj.y{top:576px;}
+.yj.j{top:612px;}
 .yj .k{display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;
   font-size:20px;font-weight:700;background:#000;color:#fff;margin-right:12px;
   letter-spacing:0;vertical-align:middle;}
@@ -145,8 +146,11 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
     if (jq.today) vm = "今日节气 " + jq.today;
     else if (jq.name) vm = (jq.days === 1 ? "明日 " : "") + jq.name;
     vm += "　冲" + D.chong + "　煞" + D.sha;
-    if (M.tank !== null) vm += "　鱼缸 " + M.tank + "°";
-    setText("vmeta", vm);
+    if (M.tank !== null) {
+      var tk = String(M.tank);
+      vm += "　鱼缸 " + (/^\d{2}$/.test(tk) ? '<span class="tcy">' + tk + '</span>' : tk) + "°";
+    }
+    var vme = document.getElementById("vmeta"); if (vme.innerHTML != vm) vme.innerHTML = vm;
     setText("vpoem", D.poem[0] + "　" + D.poem[1]);
 
     if (last.hh !== M.hh || last.mm !== M.mm) {
