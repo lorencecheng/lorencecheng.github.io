@@ -21,17 +21,29 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
 .vpoem{position:absolute;right:35px;top:100px;width:30px;
   -webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;
   -webkit-text-orientation:upright;text-orientation:upright;
-  font-size:21px;letter-spacing:4px;color:#222;}
+  font-size:21px;letter-spacing:4px;color:#111;}
 .vmeta .tcy{-webkit-text-combine:horizontal;text-combine-upright:all;letter-spacing:0;}
-.vmeta{position:absolute;left:-332px;top:150px;width:400px;
+.vmeta{position:absolute;left:-292px;top:150px;width:400px;
   -webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;
   -webkit-text-orientation:upright;text-orientation:upright;
-  font-size:20px;letter-spacing:5px;color:#333;}
+  font-size:20px;letter-spacing:5px;color:#444;}
+.vpz{position:absolute;right:532px;top:150px;width:60px;
+  -webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;
+  font-size:18px;letter-spacing:1px;color:#777;}
+
+/* 月相小圆（纯 CSS 圆盘：右半黑 + 椭圆明暗界线） */
+.moon{display:inline-block;position:relative;width:34px;height:34px;border:2px solid #000;
+  border-radius:50%;overflow:hidden;background:#fff;vertical-align:middle;}
+.moon i{position:absolute;display:block;top:0;height:100%;}
+.moon .mhalf{right:0;width:50%;background:#000;}
+.moon.wan .mhalf{right:auto;left:0;}
+.moon .mterm{left:50%;border-radius:50%;}
+.month .moon{margin-right:14px;margin-left:8px;margin-top:-8px;}
 
 .topmeta{position:absolute;left:0;top:38px;width:600px;text-align:center;
-  font-size:22px;letter-spacing:8px;text-indent:8px;color:#222;}
+  font-size:22px;letter-spacing:8px;text-indent:8px;color:#333;}
 .month{position:absolute;left:0;top:74px;width:600px;text-align:center;
-  font-size:24px;letter-spacing:12px;text-indent:12px;color:#333;}
+  font-size:24px;letter-spacing:12px;text-indent:12px;color:#555;}
 .lunar{position:absolute;left:0;top:100px;width:600px;text-align:center;
   font-size:116px;line-height:116px;font-weight:400;letter-spacing:10px;text-indent:10px;}
 .orn{position:absolute;left:0;top:228px;width:600px;text-align:center;
@@ -44,7 +56,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
 
 .rule{position:absolute;left:70px;width:460px;border-top:2px solid #000;}
 .r1{top:372px;}
-.r2{top:566px;}
+.r2{top:566px;border-top:1px solid #777;}
 
 /* 天气 */
 .wx{position:absolute;left:70px;top:386px;width:460px;height:98px;}
@@ -74,8 +86,11 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
   line-height:96px;}
 
 .stat{position:absolute;left:70px;top:494px;width:460px;text-align:center;
-  font-size:22px;line-height:31px;letter-spacing:1px;color:#222;}
-.stat span{display:block;}
+  font-size:22px;line-height:31px;letter-spacing:1px;color:#666;}
+.stat>span{display:block;}
+.stat b{color:#000;font-weight:400;}
+.stat .ww{color:#333;}
+.stat .off{color:#888;font-size:19px;letter-spacing:0;}
 
 .yj{position:absolute;left:70px;width:460px;height:36px;line-height:36px;text-align:center;
   white-space:nowrap;font-size:26px;letter-spacing:2px;}
@@ -100,7 +115,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
 <a class="btn" href="land.html">横</a>
 
 <div class="topmeta" id="topmeta">&nbsp;</div>
-<div class="month" id="lmonth">&nbsp;</div>
+<div class="month"><span id="lmoon"></span><span id="lmonth">&nbsp;</span></div>
 <div class="lunar" id="lday">&nbsp;</div>
 <div class="orn"><i></i><span id="dmd">&nbsp;</span><i></i></div>
 <div class="clock" id="clock"><span id="hh">--</span><span class="colon">:</span><span id="mm">--</span></div>
@@ -119,6 +134,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
 
 <div class="vpoem" id="vpoem">&nbsp;</div>
 <div class="vmeta" id="vmeta">&nbsp;</div>
+<div class="vpz" id="vpz">&nbsp;</div>
 
 <script src="lunar.js"></script>
 <script src="core.js"></script>
@@ -131,12 +147,15 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
     el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
     window.setTimeout(function(){ el.classList.remove(cls); }, 900);
   }
-  function fmt(arr){ return pickList(arr, 4, 14).join("　"); }
+  function fmt(arr){ return fitList(arr, 4, 16); }
 
   window.render = function(M){
     var D = M.day; if (!D) return;
-    setText("topmeta", D.gzYear + "年 · " + D.zodiac);
+    setText("topmeta", D.gzYear + "年 · " + D.zodiac + "　" + D.zhiXing + " · " + D.tianShen);
     setText("lmonth", D.lunarMonth);
+    var mh = moonHTML(D.lunarDayNum || 1);
+    var me = document.getElementById("lmoon");
+    if (me && me.innerHTML != mh) me.innerHTML = mh;
     setText("lday", D.lunarDay);
     setText("dmd", D.dateMD + " · " + D.dow);
     setText("yi", fmt(D.yiRaw));
@@ -152,6 +171,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
     }
     var vme = document.getElementById("vmeta"); if (vme.innerHTML != vm) vme.innerHTML = vm;
     setText("vpoem", D.poem[0] + "　" + D.poem[1]);
+    setText("vpz", "彭祖百忌　" + D.pengZuGan + "　" + D.pengZuZhi);
 
     if (last.hh !== M.hh || last.mm !== M.mm) {
       var first = last.hh === "";
@@ -164,11 +184,12 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
       var w = M.weather;
       setText("temp", w.temp + "°");
       setText("word", w.desc);
-      var l1 = "体感 " + w.feel + "°　湿度 " + w.hum + "%";
+      var l1 = '<span class="lbl">体感</span> <b>' + w.feel + '°</b>　<span class="lbl">湿度</span> <b>' + w.hum + '%</b>';
       var tw = WCODE[w.tc] || "";
       if (SHORTW[tw]) tw = SHORTW[tw];
-      var l2 = "今天 " + w.high + "°/" + w.low + "°";
-      if (w.th !== undefined && !isNaN(w.th)) l2 += "　明天 " + tw + " " + w.th + "°/" + w.tl + "°";
+      var l2 = '<span class="lbl">今天</span> <b>' + w.high + '°</b>/<b>' + w.low + '°</b>';
+      if (w.th !== undefined && !isNaN(w.th)) l2 += '　<span class="lbl">明天</span> <span class="ww">' + tw + '</span> <b>' + w.th + '°</b>/<b>' + w.tl + '°</b>';
+      if (M.offline) l2 += ' <span class="off">· 离线</span>';
       var st = document.getElementById("stat");
       var nh = '<span>' + l1 + '</span><span>' + l2 + '</span>';
       if (st.innerHTML != nh) st.innerHTML = nh;
