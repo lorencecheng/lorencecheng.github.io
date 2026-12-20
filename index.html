@@ -3,435 +3,180 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>黄历</title>
+<title>黄历 · 历书</title>
 <style>
-html{height:100%;overflow:hidden;}
-html,body{margin:0;padding:0;background:#fff;color:#000;
-  font-family:"PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",
-              "Heiti SC","Droid Sans Fallback",sans-serif;
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#000;
+  font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",
+              "AR PL UMing CN","SimSun","PingFang SC","Heiti SC","Droid Sans Fallback",serif;
   -webkit-text-size-adjust:100%;}
-body{height:100%;overflow:hidden;}
-.scr{pointer-events:none;position:absolute;top:0;left:50%;width:600px;margin-left:-300px;height:676px;}
-.date{position:absolute;top:16px;left:0;right:0;text-align:center;
-  font-size:32px;line-height:38px;font-weight:700;letter-spacing:1px;}
-.date .sep{font-weight:400;padding:0 6px;}
-.clock{position:absolute;top:64px;left:0;right:0;text-align:center;
-  font-size:150px;line-height:150px;font-weight:700;letter-spacing:-4px;}
-.clock .colon{padding:0 2px;}
-.rule{position:absolute;left:28px;right:28px;border-top:2px solid #000;}
-.r1{top:234px;}
-.r2{top:406px;}
-.r3{top:556px;}
-.wx{position:absolute;top:242px;left:56px;right:0;height:100px;}
-.wx .ico{position:relative;display:inline-block;width:106px;height:96px;
-  vertical-align:top;margin-right:10px;}
-.wx .icw{position:absolute;left:0;top:0;width:106px;height:96px;
+
+/* 双线书框 */
+.frame{position:absolute;left:12px;top:12px;width:570px;height:658px;border:3px solid #000;}
+.frame2{position:absolute;left:20px;top:20px;width:554px;height:642px;border:2px solid #000;}
+
+.btn{position:absolute;top:34px;right:36px;width:46px;height:40px;line-height:36px;
+  border:2px solid #000;background:#fff;color:#000;text-align:center;
+  font-size:20px;text-decoration:none;z-index:9;}
+
+.vpoem{position:absolute;right:36px;top:100px;width:30px;
+  -webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;
+  -webkit-text-orientation:upright;text-orientation:upright;
+  font-size:21px;letter-spacing:4px;color:#222;}
+.vmeta{position:absolute;left:34px;top:150px;width:30px;
+  -webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;
+  -webkit-text-orientation:upright;text-orientation:upright;
+  font-size:20px;letter-spacing:5px;color:#333;}
+
+.topmeta{position:absolute;left:0;top:38px;width:600px;text-align:center;
+  font-size:22px;letter-spacing:8px;text-indent:8px;color:#222;}
+.month{position:absolute;left:0;top:74px;width:600px;text-align:center;
+  font-size:24px;letter-spacing:12px;text-indent:12px;color:#333;}
+.lunar{position:absolute;left:0;top:100px;width:600px;text-align:center;
+  font-size:116px;line-height:116px;font-weight:400;letter-spacing:10px;text-indent:10px;}
+.orn{position:absolute;left:0;top:232px;width:600px;text-align:center;
+  font-size:25px;line-height:30px;letter-spacing:3px;white-space:nowrap;}
+.orn i{display:inline-block;width:42px;height:0;border-top:2px solid #000;
+  vertical-align:middle;margin:0 14px;}
+.clock{position:absolute;left:0;top:272px;width:600px;text-align:center;
+  font-size:92px;line-height:90px;font-weight:700;letter-spacing:0;}
+.clock .colon{padding:0 4px;}
+
+.rule{position:absolute;left:70px;width:460px;border-top:2px solid #000;}
+.r1{top:372px;}
+.r2{top:560px;}
+
+/* 天气 */
+.wx{position:absolute;left:70px;top:386px;width:460px;height:98px;}
+.ico{position:absolute;left:104px;top:0;width:118px;height:110px;
+  -webkit-transform:scale(0.86);transform:scale(0.86);
+  -webkit-transform-origin:0 0;transform-origin:0 0;}
+.ico b,.ico i{position:absolute;display:block;background:#000;}
+.icw{position:absolute;left:0;top:0;width:118px;height:110px;
   -webkit-transition:top .35s linear;transition:top .35s linear;}
-.wx .ico b,.wx .ico i{position:absolute;display:block;background:#000;}
-.wx .ico .dk{left:30px;top:17px;width:46px;height:46px;border-radius:23px;}
-.wx .ico .ray{left:51px;top:0;width:4px;height:14px;border-radius:2px;
-  -webkit-transform-origin:50% 40px;transform-origin:50% 40px;}
-.wx .ico .sc2{left:64px;top:0;width:34px;height:34px;border-radius:17px;}
-.wx .ico .sr2{left:79px;top:-12px;width:4px;height:10px;border-radius:2px;
-  -webkit-transform-origin:50% 29px;transform-origin:50% 29px;}
-.wx .ico .c1{left:4px;top:48px;width:94px;height:32px;border-radius:16px;}
-.wx .ico .c2{left:14px;top:32px;width:42px;height:42px;border-radius:21px;}
-.wx .ico .c3{left:50px;top:38px;width:34px;height:34px;border-radius:17px;}
-.wx .ico .dr{top:78px;width:5px;height:15px;border-radius:2px;
+.ico .dk{left:33px;top:19px;width:52px;height:52px;border-radius:26px;}
+.ico .ray{left:57px;top:0;width:4px;height:15px;border-radius:2px;
+  -webkit-transform-origin:50% 45px;transform-origin:50% 45px;}
+.ico .sc2{left:71px;top:10px;width:38px;height:38px;border-radius:19px;}
+.ico .sr2{left:88px;top:-3px;width:4px;height:11px;border-radius:2px;
+  -webkit-transform-origin:50% 32px;transform-origin:50% 32px;}
+.ico .c1{left:4px;top:55px;width:106px;height:36px;border-radius:18px;}
+.ico .c2{left:16px;top:36px;width:48px;height:48px;border-radius:24px;}
+.ico .c3{left:56px;top:43px;width:38px;height:38px;border-radius:19px;}
+.ico .dr{top:88px;width:6px;height:17px;border-radius:3px;
   -webkit-transform:rotate(20deg);transform:rotate(20deg);}
-.wx .ico .sn{top:82px;width:7px;height:7px;border-radius:4px;}
-.wx .ico .fg{left:6px;width:92px;height:6px;border-radius:3px;}
-.wx .t{display:inline-block;font-size:62px;font-weight:700;line-height:96px;
-  vertical-align:top;letter-spacing:0;}
-.wx .wd{display:inline-block;font-size:38px;font-weight:700;line-height:96px;
-  vertical-align:top;margin-left:12px;letter-spacing:2px;}
-.wxd{position:absolute;top:338px;left:24px;right:24px;text-align:center;
-  font-size:23px;line-height:30px;letter-spacing:0;}
-.wxd .wx2{display:block;}
-.yj{position:absolute;left:28px;right:28px;height:54px;line-height:54px;
-  font-size:28px;white-space:nowrap;}
-.yj.y{top:424px;}
-.yj.j{top:488px;}
-.yj .k{display:inline-block;width:46px;height:36px;line-height:36px;text-align:center;
-  font-size:24px;font-weight:700;background:#000;color:#fff;margin-right:14px;
-  vertical-align:6px;}
-.yj .v{letter-spacing:1px;vertical-align:6px;}
-.jq{position:absolute;top:570px;left:0;right:0;text-align:center;
-  font-size:30px;line-height:40px;letter-spacing:2px;}
-.jq b{font-size:34px;font-weight:700;}
-.poem{position:absolute;top:618px;left:28px;right:28px;text-align:center;
-  font-size:22px;line-height:30px;letter-spacing:2px;}
-.foot{position:absolute;top:652px;left:0;right:0;text-align:center;
-  font-size:18px;line-height:24px;letter-spacing:2px;color:#333;}
+.ico .sn{top:93px;width:8px;height:8px;border-radius:4px;}
+.ico .fg{left:6px;width:106px;height:7px;border-radius:4px;}
 
-/* 右上角按钮：跳到横版页 */
-.btn{display:block;text-decoration:none;position:absolute;top:54px;right:6px;
-  width:56px;height:44px;z-index:1000;
-  border:2px solid #000;background:#fff;color:#000;
-  font-size:21px;line-height:40px;text-align:center;font-weight:700;}
+.temp{position:absolute;left:216px;top:0;font-size:62px;font-weight:700;
+  line-height:96px;letter-spacing:-1px;}
+.word{position:absolute;left:322px;top:0;font-size:30px;letter-spacing:2px;
+  line-height:96px;}
 
-/* ===== 电子墨水轻动效：只在“数字变化/刷新”的瞬间动一下，不做无限循环 ===== */
-@-webkit-keyframes flipIn{0%{-webkit-transform:translateY(-14px);opacity:.10}70%{opacity:1}100%{-webkit-transform:translateY(0);opacity:1}}
-@keyframes flipIn{0%{transform:translateY(-14px);opacity:.10}70%{opacity:1}100%{transform:translateY(0);opacity:1}}
-@-webkit-keyframes colonBeat{0%{opacity:1}35%{opacity:.16}100%{opacity:1}}
-@keyframes colonBeat{0%{opacity:1}35%{opacity:.16}100%{opacity:1}}
-.clock.flip #d_m,.clock.flip #d_h{-webkit-animation:flipIn .44s ease-out;animation:flipIn .44s ease-out;}
-.clock.flip .colon{-webkit-animation:colonBeat .52s ease-in-out;animation:colonBeat .52s ease-in-out;}
-.wx .t.moved{-webkit-animation:flipIn .40s ease-out;animation:flipIn .40s ease-out;display:inline-block;}
-.wx .ico.pop{-webkit-animation:icoPopV .5s ease-out;animation:icoPopV .5s ease-out;}
-@-webkit-keyframes icoPopV{0%{-webkit-transform:scale(.86);opacity:.25}100%{-webkit-transform:scale(1);opacity:1}}
-@keyframes icoPopV{0%{transform:scale(.86);opacity:.25}100%{transform:scale(1);opacity:1}}
+.stat{position:absolute;left:70px;top:494px;width:460px;text-align:center;
+  font-size:22px;line-height:31px;letter-spacing:1px;color:#222;}
+.stat span{display:block;}
+
+.yj{position:absolute;left:70px;width:460px;height:36px;line-height:36px;text-align:center;
+  white-space:nowrap;font-size:26px;letter-spacing:2px;}
+.yj.y{top:570px;}
+.yj.j{top:606px;}
+.yj .k{display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;
+  font-size:20px;font-weight:700;background:#000;color:#fff;margin-right:12px;
+  letter-spacing:0;vertical-align:middle;}
+.yj .v{vertical-align:middle;}
+
+@-webkit-keyframes flipIn{0%{-webkit-transform:translateY(-10px);opacity:.10}70%{opacity:1}100%{-webkit-transform:translateY(0);opacity:1}}
+@keyframes flipIn{0%{transform:translateY(-10px);opacity:.10}70%{opacity:1}100%{transform:translateY(0);opacity:1}}
+.clock.flip #hh,.clock.flip #mm{-webkit-animation:flipIn .44s ease-out;animation:flipIn .44s ease-out;}
+@-webkit-keyframes icoPopV{0%{-webkit-transform:scale(.72);opacity:.25}100%{-webkit-transform:scale(.86);opacity:1}}
+@keyframes icoPopV{0%{transform:scale(.72);opacity:.25}100%{transform:scale(.86);opacity:1}}
+.ico.pop .icw{-webkit-animation:icoPopV .5s ease-out;animation:icoPopV .5s ease-out;}
 </style>
 </head>
 <body>
+<div class="frame"></div>
+<div class="frame2"></div>
+<a class="btn" href="land.html">横</a>
 
-<a class="btn" id="d_btn" href="land.html">横</a>
+<div class="topmeta" id="topmeta">&nbsp;</div>
+<div class="month" id="lmonth">&nbsp;</div>
+<div class="lunar" id="lday">&nbsp;</div>
+<div class="orn"><i></i><span id="dmd">&nbsp;</span><i></i></div>
+<div class="clock" id="clock"><span id="hh">--</span><span class="colon">:</span><span id="mm">--</span></div>
 
-<div class="scr">
-  <div class="date" id="d_date"><span id="d_date1">12月6日 星期日</span><span class="sep">·</span><span id="d_date2">农历十月廿八</span></div>
-  <div class="clock"><span id="d_h">--</span><span class="colon">:</span><span id="d_m">--</span></div>
-  <div class="rule r1"></div>
+<div class="rule r1"></div>
 
-  <div class="wx">
-    <span class="ico" id="d_ico"></span><span class="t" id="d_temp">--</span><span class="wd" id="d_word"></span>
-  </div>
-  <div class="wxd" id="d_wxd">&nbsp;</div>
-  <div class="rule r2"></div>
-
-  <div class="yj y"><span class="k">宜</span><span class="v" id="d_yi"></span></div>
-  <div class="yj j"><span class="k">忌</span><span class="v" id="d_ji"></span></div>
-  <div class="rule r3"></div>
-
-  <div class="jq" id="d_jq">&nbsp;</div>
-  <div class="poem" id="d_poem">&nbsp;</div>
-  <div class="foot" id="d_foot">&nbsp;</div>
+<div class="wx">
+  <span class="ico" id="ico"></span><span class="temp" id="temp">--°</span><span class="word" id="word"></span>
 </div>
+<div class="stat" id="stat">&nbsp;</div>
+
+<div class="rule r2"></div>
+
+<div class="yj y"><span class="k">宜</span><span class="v" id="yi">&nbsp;</span></div>
+<div class="yj j"><span class="k">忌</span><span class="v" id="ji">&nbsp;</span></div>
+
+<div class="vpoem" id="vpoem">&nbsp;</div>
+<div class="vmeta" id="vmeta">&nbsp;</div>
 
 <script src="lunar.js"></script>
+<script src="core.js"></script>
 <script>
-if (typeof Solar === "undefined") {
-  document.write('<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js"><\/script>');
-}
-</script>
-<script>
-var DOWCN = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
-var COUPLETS = [
-  ["细雨潇潇闲开卷", "微风习习独弄琴"],
-  ["扫地焚香清课罢", "一帘风月自天成"],
-  ["案有奇书尊有酒", "家无长物竹无尘"],
-  ["竹露滴寒声自远", "松风吹急雨初收"],
-  ["日暮苍山行且远", "风雪夜归一盏灯"],
-  ["闲坐小窗读周易", "不知春去几多时"],
-  ["茶烟轻扬落花风", "书卷静开一室秋"],
-  ["半窗明月一炉香", "满架清风正读书"]
-];
-var WCODE = {
-  0:"晴",1:"晴间多云",2:"多云",3:"阴",45:"雾",48:"雾凇",
-  51:"毛毛雨",53:"毛毛雨",55:"毛毛雨",56:"冻雨",57:"冻雨",
-  61:"小雨",63:"中雨",65:"大雨",66:"冻雨",67:"冻雨",
-  71:"小雪",73:"中雪",75:"大雪",77:"雪粒",
-  80:"阵雨",81:"阵雨",82:"强阵雨",85:"阵雪",86:"强阵雪",
-  95:"雷阵雨",96:"雷阵雨伴冰雹",99:"雷阵雨伴冰雹"
-};
-
-function p2(n){ return n < 10 ? "0" + n : "" + n; }
-function beatSel(sel, cls){
-  var el = document.querySelector(sel);
-  if (!el || !el.classList) return;
-  el.classList.remove(cls);
-  void el.offsetWidth;
-  el.classList.add(cls);
-  window.setTimeout(function(){ el.classList.remove(cls); }, 900);
-}
-function setText(id, v){
-  var e = document.getElementById(id);
-  if (e && e.innerHTML != v) e.innerHTML = v;
-}
-
-var timeOffset = 0;
-var lastTick = 0;
-var weatherAt = 0;
-var weatherBusy = false;
-var curDayKey = "";
-var lastMin = "";
-
-var WEATHER_TTL = 3 * 3600 * 1000;
-
-function nowDate(){
-  var ms = new Date().getTime() + timeOffset + 8 * 3600000;
-  var u = new Date(ms);
-  return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(),
-                  u.getUTCHours(), u.getUTCMinutes(), u.getUTCSeconds());
-}
-
-function pickWords(arr){
-  var out = [], len = 0, k, w;
-  for (k = 0; k < arr.length && out.length < 5; k++) {
-    w = arr[k];
-    if (out.length >= 3 && len + w.length > 16) break;
-    out.push(w);
-    len += w.length;
+(function(){
+  var last = { hh: "", mm: "", wcode: -1 };
+  function setText(id, v){ var e = document.getElementById(id); if (e && e.textContent != v) e.textContent = v; }
+  function beat(id, cls){
+    var el = document.getElementById(id); if (!el || !el.classList) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    window.setTimeout(function(){ el.classList.remove(cls); }, 900);
   }
-  return out.join("　");
-}
+  function fmt(arr){ return pickList(arr, 4, 14).join("　"); }
 
-function renderStatic(d){
-  var sun = Solar.fromYmd(d.getFullYear(), d.getMonth() + 1, d.getDate());
-  var l = sun.getLunar();
-  var CP = COUPLETS[(d.getDate() + d.getMonth()) % COUPLETS.length];
+  window.render = function(M){
+    var D = M.day; if (!D) return;
+    setText("topmeta", D.gzYear + "年 · " + D.zodiac);
+    setText("lmonth", D.lunarMonth);
+    setText("lday", D.lunarDay);
+    setText("dmd", D.dateMD + " · " + D.dow);
+    setText("yi", fmt(D.yiRaw));
+    setText("ji", fmt(D.jiRaw));
 
-  var lunarMon = l.getMonthInChinese();
-  var lunarDay = l.getDayInChinese();
-  var yi = l.getDayYi();
-  var ji = l.getDayJi();
-  var chong = ("" + l.getDayChongDesc()).replace(/\([^)]*\)/g, "");
-  var sha = l.getDaySha();
+    var jq = D.jq, vm = "";
+    if (jq.today) vm = "今日节气 " + jq.today;
+    else if (jq.name) vm = (jq.days === 1 ? "明日 " : "") + jq.name;
+    vm += "　冲" + D.chong + "　煞" + D.sha;
+    if (M.tank !== null) vm += "　鱼缸 " + M.tank + "°";
+    setText("vmeta", vm);
+    setText("vpoem", D.poem[0] + "　" + D.poem[1]);
 
-  var nextJq = "", nextDate = "";
-  try {
-    var jq = l.getNextJieQi();
-    nextJq = jq.getName();
-    var so = jq.getSolar();
-    nextDate = so.getMonth() + "." + p2(so.getDay());
-  } catch (e) {}
-
-  setText("d_date1", (d.getMonth() + 1) + "月" + d.getDate() + "日 " + DOWCN[d.getDay()]);
-  setText("d_date2", "农历" + lunarMon + "月" + lunarDay);
-  setText("d_yi", pickWords(yi));
-  setText("d_ji", pickWords(ji));
-
-  var todayJq = "";
-  try { todayJq = l.getJieQi(); } catch (e) {}
-  if (todayJq) {
-    setText("d_jq", "今日节气 <b>" + todayJq + "</b>");
-  } else {
-    var tmr = new Date(d.getTime() + 86400000);
-    var pre = (nextDate == (tmr.getMonth() + 1) + "." + p2(tmr.getDate())) ? "明日 " : "";
-    setText("d_jq", "下一个节气 <b>" + nextJq + "</b>" +
-            '<span class="dot"> · </span><span class="jq2">' + pre + nextDate + "</span>");
-  }
-
-  setText("d_poem", '<span class="p1">' + CP[0] + "，</span>" +
-                     '<span class="p2">' + CP[1] + "。</span>");
-  setText("d_foot", "冲" + chong + " · 煞" + sha + " · " + l.getYearInGanZhi() + "年" + l.getYearShengXiao());
-}
-
-function renderClock(d, force){
-  var key = p2(d.getHours()) + ":" + p2(d.getMinutes());
-  if (!force && key == lastMin) return;
-  var hh = d.getHours();
-  if (!force && (hh >= 23 || hh < 7) && (d.getMinutes() % 10) != 0) return;
-  lastMin = key;
-  var nh = p2(d.getHours()), nm = p2(d.getMinutes());
-  var eh = document.getElementById("d_h"), em = document.getElementById("d_m");
-  var chg = (eh && eh.innerHTML != nh) || (em && em.innerHTML != nm);
-  setText("d_h", nh);
-  setText("d_m", nm);
-  if (chg) beatSel(".clock", "flip");
-}
-
-function wxIcon(code){
-  var c = code * 1, i;
-  var RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
-  var s = "";
-  function wrap(h){ return '<span class="icw">' + h + '</span>'; }
-  function cloud(){ return '<b class="c1"></b><b class="c2"></b><b class="c3"></b>'; }
-  function fall(cls){
-    var t = cloud();
-    for (i = 0; i < 3; i++) t += '<i class="' + cls + '" style="left:' + (26 + i * 26) + 'px"></i>';
-    return t;
-  }
-  if (c === 0) {
-    s = '<b class="dk"></b>';
-    for (i = 0; i < 8; i++) s += '<i class="ray" style="-webkit-transform:rotate(' + RAYS[i] +
-        'deg);transform:rotate(' + RAYS[i] + 'deg)"></i>';
-    return wrap(s);
-  }
-  if (c === 1 || c === 2) {
-    s = '<b class="sc2"></b>';
-    var A = [315, 0, 45, 90];
-    for (i = 0; i < 4; i++) s += '<i class="sr2" style="-webkit-transform:rotate(' + A[i] +
-        'deg);transform:rotate(' + A[i] + 'deg)"></i>';
-    return wrap(s + cloud());
-  }
-  if (c === 45 || c === 48) {
-    return wrap('<i class="fg" style="top:26px"></i><i class="fg" style="top:44px"></i>' +
-                '<i class="fg" style="top:62px"></i>');
-  }
-  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) return wrap(fall("dr"));
-  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return wrap(fall("sn"));
-  return wrap(cloud());
-}
-
-var lastW = null;
-function applyWeather(w){
-  lastW = w;
-  var ov = location.search.match(/[?&]wx=(\d+)/);
-  if (ov) w.code = ov[1] * 1;
-  weatherAt = new Date().getTime();
-  var desc = WCODE[w.code] || "多云";
-  setText("d_temp", w.temp + "°");
-  setText("d_word", desc);
-  paintTank();
-  var ic = document.getElementById("d_ico");
-  if (ic) {
-    var newIc = wxIcon(w.code);
-    if (ic.innerHTML != newIc) {
-      ic.innerHTML = newIc;
-      beatSel(".wx .ico", "pop");
+    if (last.hh !== M.hh || last.mm !== M.mm) {
+      var first = last.hh === "";
+      setText("hh", M.hh); setText("mm", M.mm);
+      last.hh = M.hh; last.mm = M.mm;
+      if (!first) beat("clock", "flip");
     }
-  }
-  renderClock(nowDate(), true);
-}
 
-function getJSON(url, ok, fail){
-  var xhr = new XMLHttpRequest();
-  var done = false;
-  xhr.open("GET", url, true);
-  xhr.onreadystatechange = function(){
-    if (xhr.readyState != 4 || done) return;
-    done = true;
-    var h = null;
-    try { h = xhr.getResponseHeader("Date"); } catch (e) {}
-    if (h) {
-      var srv = Date.parse(h);
-      if (srv && !isNaN(srv)) timeOffset = srv - new Date().getTime();
+    if (M.weather) {
+      var w = M.weather;
+      setText("temp", w.temp + "°");
+      setText("word", w.desc);
+      var l1 = "体感 " + w.feel + "°　湿度 " + w.hum + "%";
+      var tw = WCODE[w.tc] || "";
+      if (SHORTW[tw]) tw = SHORTW[tw];
+      var l2 = "今天 " + w.high + "°/" + w.low + "°";
+      if (w.th !== undefined && !isNaN(w.th)) l2 += "　明天 " + tw + " " + w.th + "°/" + w.tl + "°";
+      var st = document.getElementById("stat");
+      var nh = '<span>' + l1 + '</span><span>' + l2 + '</span>';
+      if (st.innerHTML != nh) st.innerHTML = nh;
+      var ic = document.getElementById("ico");
+      if (last.wcode !== w.code) {
+        var nw = iconHTML(w.code);
+        if (ic.innerHTML !== nw) { ic.innerHTML = nw; if (last.wcode !== -1) beat("ico", "pop"); }
+        last.wcode = w.code;
+      }
     }
-    if (xhr.status != 200) { fail(); return; }
-    var o;
-    try { o = JSON.parse(xhr.responseText); } catch (e) { fail(); return; }
-    ok(o);
   };
-  window.setTimeout(function(){ if (!done) { done = true; fail(); } }, 8000);
-  try { xhr.send(null); } catch (e) { if (!done) { done = true; fail(); } }
-}
-
-function loadWeather(){
-  if (weatherBusy) return;
-  weatherBusy = true;
-  var ts = new Date().getTime();
-  var OM = "https://api.open-meteo.com/v1/forecast?latitude=22.52&longitude=113.39" +
-           "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code" +
-           "&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia/Shanghai&forecast_days=2";
-  getJSON("/api/weather?_=" + ts, function(o){
-    weatherBusy = false;
-    if (o && !o.err) applyWeather(o);
-  }, function(){
-    getJSON(OM + "&_=" + ts, function(o){
-      weatherBusy = false;
-      try {
-        var c = o.current, dy = o.daily;
-        applyWeather({
-          temp: Math.round(c.temperature_2m), feel: Math.round(c.apparent_temperature),
-          hum: Math.round(c.relative_humidity_2m), code: c.weather_code,
-          high: Math.round(dy.temperature_2m_max[0]), low: Math.round(dy.temperature_2m_min[0]),
-          th: Math.round(dy.temperature_2m_max[1]), tl: Math.round(dy.temperature_2m_min[1]),
-          tc: dy.weather_code[1]
-        });
-      } catch (e) {}
-    }, function(){ weatherBusy = false; });
-  });
-}
-
-function syncTime(after){
-  var ts = new Date().getTime();
-  getJSON("/api/now?_=" + ts, function(o){
-    if (o && o.ts) timeOffset = o.ts - new Date().getTime();
-    after();
-  }, after);
-}
-
-function tick(force){
-  var nowMs = new Date().getTime();
-  var woke = force || (lastTick && (nowMs - lastTick > 15000));
-  lastTick = nowMs;
-  var d = nowDate();
-  var key = d.getFullYear() + "/" + d.getMonth() + "/" + d.getDate();
-  if (key != curDayKey) {
-    curDayKey = key;
-    renderStatic(d);
-    renderClock(d, true);
-    woke = true;
-  } else {
-    renderClock(d, !!woke);
-  }
-  if (woke) {
-    syncTime(function(){});
-    if (weatherAt && nowMs - weatherAt > 1800000) loadWeather();
-    else if (!weatherAt) loadWeather();
-  } else if (nowMs - weatherAt > WEATHER_TTL) {
-    loadWeather();
-  }
-}
-
-
-var TANK_URL = "https://raw.githubusercontent.com/lorencecheng/lorencecheng.github.io/main/tank.json";
-var tankT = null;
-function applyTank(o){
-  if (!o || typeof o.t != "number") return;
-  tankT = o.t;
-  paintTank();
-}
-function loadTank(){
-  var cb = Math.floor(new Date().getTime() / 60000);
-  getJSON(TANK_URL + "?x=" + cb, applyTank, function(){
-    getJSON("tank.json?x=" + cb, applyTank, function(){});
-  });
-}
-
-function paintTank(){
-  var e = document.getElementById("d_wxd");
-  if (!e) return;
-  var w = (typeof lastW != "undefined") ? lastW : null;
-  if (!w) return;
-  var pre = (tankT === null) ? "" : ("鱼缸 " + tankT + "°　");
-  var tw = (w.tc !== undefined && WCODE[w.tc]) ? WCODE[w.tc] + " " : "";
-  var nxt = (w.th === undefined || isNaN(w.th)) ? "" :
-      ("明天 " + tw + w.th + "° / " + w.tl + "°");
-  e.innerHTML = pre + "体感 " + w.feel + "°　湿度 " + w.hum + "%" +
-                '<span class="wx2">今天 ' + w.high + "° / " + w.low + "°" +
-                (nxt ? "　　" + nxt : "") + "</span>";
-}
-
-var booted = false;
-function boot(){
-  if (booted) return;
-  booted = true;
-  var d = nowDate();
-  curDayKey = d.getFullYear() + "/" + d.getMonth() + "/" + d.getDate();
-  renderStatic(d);
-  renderClock(d, true);
-  lastTick = new Date().getTime();
-  /* 克制的动效：冒号常亮不闪；天气图标每 12 秒极缓起伏 3px */
-  var bobUp = false;
-  window.setInterval(function(){
-    var ic = document.querySelector(".wx .icw");
-    if (ic) ic.style.top = bobUp ? "-3px" : "0px";
-    bobUp = !bobUp;
-  }, 12000);
-  window.setInterval(function(){ tick(false); }, 5000);
-  window.setInterval(loadTank, 300000);
-  loadTank();
-  loadWeather();
-  syncTime(function(){
-    var d2 = nowDate();
-    var k2 = d2.getFullYear() + "/" + d2.getMonth() + "/" + d2.getDate();
-    if (k2 != curDayKey) { curDayKey = k2; renderStatic(d2); }
-    renderClock(d2, true);
-  });
-
-  if (document.addEventListener) {
-    document.addEventListener("visibilitychange", function(){
-      if (!document.hidden) tick(true);
-    }, false);
-  }
-  if (window.addEventListener) {
-    window.addEventListener("focus", function(){ tick(true); }, false);
-  }
-}
-
-syncTime(boot);
-window.setTimeout(boot, 3000);
+})();
 </script>
 </body>
 </html>
