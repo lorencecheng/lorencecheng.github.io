@@ -24,9 +24,17 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
 
 /* 左栏 */
 .topmeta{position:absolute;left:36px;top:34px;width:356px;text-align:center;
-  font-size:20px;letter-spacing:8px;text-indent:8px;color:#222;}
+  font-size:20px;letter-spacing:8px;text-indent:8px;color:#333;}
 .month{position:absolute;left:36px;top:63px;width:356px;text-align:center;
-  font-size:21px;letter-spacing:12px;text-indent:12px;color:#333;}
+  font-size:21px;letter-spacing:12px;text-indent:12px;color:#555;}
+/* 月相小圆（纯 CSS 圆盘：右半黑 + 椭圆明暗界线） */
+.moon{display:inline-block;position:relative;width:34px;height:34px;border:2px solid #000;
+  border-radius:50%;overflow:hidden;background:#fff;vertical-align:middle;}
+.moon i{position:absolute;display:block;top:0;height:100%;}
+.moon .mhalf{right:0;width:50%;background:#000;}
+.moon.wan .mhalf{right:auto;left:0;}
+.moon .mterm{left:50%;border-radius:50%;}
+.month .moon{margin-right:12px;margin-left:10px;margin-top:6px;}
 .lunar{position:absolute;left:36px;top:90px;width:356px;text-align:center;
   font-size:106px;line-height:108px;font-weight:400;letter-spacing:10px;text-indent:10px;}
 .orn{position:absolute;left:36px;top:206px;width:356px;text-align:center;
@@ -39,9 +47,10 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
 
 .rule{position:absolute;border-top:2px solid #000;}
 .r1{left:36px;top:350px;width:356px;}
-.r2{left:416px;top:128px;width:236px;}
-.r3{left:416px;top:274px;width:236px;}
-.r4{left:416px;top:402px;width:236px;}
+.r2{left:416px;top:162px;width:236px;}
+.r3{left:416px;top:276px;width:236px;}
+.r4{left:416px;top:404px;width:236px;}
+.r2,.r3,.r4{border-top:1px solid #777;}
 
 /* 天气 */
 .wx{position:absolute;left:36px;top:360px;width:356px;height:96px;}
@@ -71,8 +80,11 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
   line-height:92px;}
 
 .stat{position:absolute;left:36px;top:462px;width:356px;text-align:center;
-  font-size:21px;line-height:30px;letter-spacing:1px;color:#222;}
-.stat span{display:block;}
+  font-size:21px;line-height:30px;letter-spacing:1px;color:#666;}
+.stat>span{display:block;}
+.stat b{color:#000;font-weight:400;}
+.stat .ww{color:#333;}
+.stat .off{color:#888;font-size:19px;letter-spacing:0;}
 
 /* 右栏 */
 .yj{position:absolute;left:416px;width:236px;height:36px;line-height:36px;
@@ -83,19 +95,27 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
   font-size:19px;font-weight:700;background:#000;color:#fff;margin-right:10px;
   letter-spacing:0;vertical-align:middle;}
 .yj .v{vertical-align:middle;}
+.m3{position:absolute;left:416px;top:120px;width:236px;height:28px;line-height:28px;
+  white-space:nowrap;font-size:20px;letter-spacing:1px;color:#111;}
+.m3 b{font-weight:400;color:#000;}
+.m3 .sep{color:#999;margin:0 5px;}
+.m3 .dao{color:#777;}
 
-.jq{position:absolute;left:416px;top:144px;width:236px;}
-.jq .lb{font-size:19px;line-height:28px;letter-spacing:1px;color:#333;}
-.jq .nm{font-size:19px;line-height:48px;color:#333;}
+.jq{position:absolute;left:416px;top:178px;width:236px;}
+.jq .lb{float:left;font-size:19px;line-height:28px;letter-spacing:1px;color:#777;}
+.jq .left{float:right;font-size:19px;line-height:28px;color:#777;letter-spacing:1px;}
+.jq .nm{clear:both;font-size:19px;line-height:46px;color:#333;white-space:nowrap;}
 .jq .nm b{font-size:34px;font-weight:700;color:#000;letter-spacing:1px;}
-.jq .nm .dt{font-size:24px;color:#000;}
-.jq .left{font-size:19px;line-height:30px;color:#333;letter-spacing:1px;}
+.jq .nm .dt{font-size:24px;color:#222;}
+.jq .nm .tm{font-size:19px;color:#666;letter-spacing:0;}
 
-.poem{position:absolute;left:416px;top:292px;width:236px;font-size:24px;line-height:44px;}
+.poem{position:absolute;left:416px;top:294px;width:236px;font-size:24px;line-height:44px;color:#111;}
 .poem span{display:block;}
-.foot{position:absolute;left:416px;top:420px;width:236px;font-size:20px;line-height:37px;
+.foot{position:absolute;left:416px;top:422px;width:236px;font-size:20px;line-height:30px;
   letter-spacing:1px;color:#333;}
 .foot span{display:block;}
+.foot .pl{font-size:18px;line-height:26px;letter-spacing:2px;color:#888;margin-top:5px;}
+.foot .pv{font-size:18px;line-height:26px;letter-spacing:1px;color:#555;white-space:nowrap;}
 
 @-webkit-keyframes flipIn{0%{-webkit-transform:translateY(-10px);opacity:.10}70%{opacity:1}100%{-webkit-transform:translateY(0);opacity:1}}
 @keyframes flipIn{0%{transform:translateY(-10px);opacity:.10}70%{opacity:1}100%{transform:translateY(0);opacity:1}}
@@ -112,7 +132,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
 <a class="btn" href="index.html">竖</a>
 
 <div class="topmeta" id="topmeta">&nbsp;</div>
-<div class="month" id="lmonth">&nbsp;</div>
+<div class="month"><span id="lmoon"></span><span id="lmonth">&nbsp;</span></div>
 <div class="lunar" id="lday">&nbsp;</div>
 <div class="orn"><i></i><span id="dmd">&nbsp;</span><i></i></div>
 <div class="clock" id="clock"><span id="hh">--</span><span class="colon">:</span><span id="mm">--</span></div>
@@ -126,6 +146,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
 
 <div class="yj y"><span class="k">宜</span><span class="v" id="yi">&nbsp;</span></div>
 <div class="yj j"><span class="k">忌</span><span class="v" id="ji">&nbsp;</span></div>
+<div class="m3" id="m3">&nbsp;</div>
 <div class="rule r2"></div>
 
 <div class="jq" id="jq">&nbsp;</div>
@@ -148,26 +169,35 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
     el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
     window.setTimeout(function(){ el.classList.remove(cls); }, 900);
   }
-  function fmt(arr){ return pickList(arr, 3, 14).join("　"); }
+  function fmt(arr){ return fitList(arr, 3, 10); }
 
   window.render = function(M){
     var D = M.day; if (!D) return;
     setText("topmeta", D.gzYear + "年 · " + D.zodiac);
     setText("lmonth", D.lunarMonth);
+    var mh = moonHTML(D.lunarDayNum || 1);
+    var me = document.getElementById("lmoon");
+    if (me && me.innerHTML != mh) me.innerHTML = mh;
     setText("lday", D.lunarDay);
     setText("dmd", D.dateMD + " · " + D.dow);
     setText("yi", fmt(D.yiRaw));
     setText("ji", fmt(D.jiRaw));
     setH("poem", '<span>' + D.poem[0] + '，</span><span>' + D.poem[1] + '。</span>');
-    setH("foot", '<span>冲' + D.chong + '　煞' + D.sha + '</span><span>' + D.gzYear + '年 · 生肖' + D.zodiac + '</span>');
+    setH("m3", '<b>' + D.zhiXing + '</b><span class="sep">·</span><b>' + D.tianShen + '</b>' +
+               '<span class="sep">·</span><span class="dao">' + D.tianShenType + '</span>');
+    setH("foot", '<span>冲' + D.chong + '　煞' + D.sha + '</span>' +
+                 '<span class="pl">彭祖百忌</span>' +
+                 '<span class="pv">' + pengSplit(D.pengZuGan) + '</span>' +
+                 '<span class="pv">' + pengSplit(D.pengZuZhi) + '</span>');
 
     var jq = D.jq, jqh = "";
     if (jq.today) {
       jqh = '<div class="lb">今日节气</div><div class="nm"><b>' + jq.today + '</b></div>';
     } else if (jq.name) {
       jqh = '<div class="lb">下一个节气</div>' +
-            '<div class="nm"><b>' + jq.name + '</b> <span class="dt">' + jq.md + '</span></div>' +
-            '<div class="left">' + (jq.days === 1 ? "明天" : "还有 " + jq.days + " 天") + '</div>';
+            '<div class="left">' + (jq.days === 1 ? "明天" : "还有 " + jq.days + " 天") + '</div>' +
+            '<div class="nm"><b>' + jq.name + '</b> <span class="dt">' + jq.md + '</span>' +
+            (jq.hm ? ' <span class="tm">' + jq.hm + '</span>' : '') + '</div>';
     }
     setH("jq", jqh);
 
@@ -182,11 +212,13 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;color:#
       var w = M.weather;
       setText("temp", w.temp + "°");
       setText("word", w.desc);
-      var l1 = "体感 " + w.feel + "°　湿度 " + w.hum + "%" + (M.tank !== null ? "　鱼缸 " + M.tank + "°" : "");
+      var l1 = '<span class="lbl">体感</span> <b>' + w.feel + '°</b>　<span class="lbl">湿度</span> <b>' + w.hum + '%</b>' +
+               (M.tank !== null ? '　<span class="lbl">鱼缸</span> <b>' + M.tank + '°</b>' : '');
       var tw = WCODE[w.tc] || "";
       if (SHORTW[tw]) tw = SHORTW[tw];
-      var l2 = "今天 " + w.high + "°/" + w.low + "°";
-      if (w.th !== undefined && !isNaN(w.th)) l2 += "　明天 " + tw + " " + w.th + "°/" + w.tl + "°";
+      var l2 = '<span class="lbl">今天</span> <b>' + w.high + '°</b>/<b>' + w.low + '°</b>';
+      if (w.th !== undefined && !isNaN(w.th)) l2 += '　<span class="lbl">明天</span> <span class="ww">' + tw + '</span> <b>' + w.th + '°</b>/<b>' + w.tl + '°</b>';
+      if (M.offline) l2 += ' <span class="off">· 离线</span>';
       var st = document.getElementById("stat");
       var nh = '<span>' + l1 + '</span><span>' + l2 + '</span>';
       if (st.innerHTML != nh) st.innerHTML = nh;
