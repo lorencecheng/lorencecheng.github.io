@@ -38,7 +38,8 @@ function pickList(arr, maxN, maxLen){
   return out;
 }
 
-var M = { day: null, hh: "--", mm: "--", weather: null, tank: null };
+var M = { day: null, hh: "--", mm: "--", weather: null, tank: null, offline: false, wstale: false, tstale: false };
+var nextWxTry = 0;
 
 /* ?clock=10:28 —— 仅供预览截图时固定时间，正常访问无影响 */
 var CLOCK_OV = null;
@@ -65,7 +66,13 @@ function makeDay(d){
   var yiRaw = l.getDayYi(), jiRaw = l.getDayJi();
   var chong = ("" + l.getDayChongDesc()).replace(/\([^)]*\)/g, "");
   var sha = l.getDaySha();
-  var jq = { today: "", name: "", md: "", days: -1 };
+  var zx = "", tsh = "", tst = "", pzg = "", pzz = "";
+  try { zx = l.getZhiXing() || ""; } catch (e) {}
+  try { tsh = l.getDayTianShen() || ""; } catch (e) {}
+  try { tst = l.getDayTianShenType() || ""; } catch (e) {}
+  try { pzg = l.getPengZuGan() || ""; } catch (e) {}
+  try { pzz = l.getPengZuZhi() || ""; } catch (e) {}
+  var jq = { today: "", name: "", md: "", hm: "", days: -1 };
   try { jq.today = l.getJieQi() || ""; } catch (e) {}
   try {
     var j = l.getNextJieQi();
@@ -75,6 +82,7 @@ function makeDay(d){
     var t0 = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
     var t1 = Date.UTC(so.getYear(), so.getMonth() - 1, so.getDay());
     jq.days = Math.round((t1 - t0) / 86400000);
+    jq.hm = p2(so.getHour()) + ":" + p2(so.getMinute());
   } catch (e) {}
   return {
     dateMD: (d.getMonth() + 1) + "月" + d.getDate() + "日",
@@ -87,6 +95,8 @@ function makeDay(d){
     gzYear: l.getYearInGanZhi(),
     zodiac: l.getYearShengXiao(),
     chong: chong, sha: sha,
+    zhiXing: zx ? zx + "日" : "", tianShen: tsh, tianShenType: tst,
+    pengZuGan: pzg, pengZuZhi: pzz, lunarDayNum: l.getDay(), lunarNum: l.getDay(),
     yiRaw: yiRaw, jiRaw: jiRaw,
     poem: COUPLETS[(d.getDate() + d.getMonth()) % COUPLETS.length],
     jq: jq
@@ -115,22 +125,59 @@ function getJSON(url, ok, fail){
   try { xhr.send(null); } catch (e) { if (!done) { done = true; fail(); } }
 }
 
+/* 月相：农历日 → 纯 CSS 圆盘（初一新月 … 十五满月 … 廿九残月） */
+function moonHTML(dayNum){
+  var total = 29.53, age = ((dayNum - 1) % 30 + 30) % 30;
+  var f = age / total, waning = f > 0.5, t = waning ? 1 - f : f;
+  var cs = Math.cos(2 * Math.PI * t), R = 17, rx = Math.round(R * Math.abs(cs));
+  var bg = cs >= 0 ? "#fff" : "#000";
+  return '<span class="moon' + (waning ? ' wan' : '') + '"><i class="mhalf"></i><i class="mterm" style="width:' +
+         (rx * 2) + 'px;margin-left:-' + rx + 'px;background:' + bg + '"></i></span>';
+}
+/* 彭祖百忌八字一句，中间留一口气 */
+/* 按“总字数（含全角间隔）”挑选宜忌词，保证一行放得下 */
+function fitList(arr, maxN, maxLen){
+  var out = [], len = 0, k, w, add;
+  for (k = 0; k < arr.length && out.length < maxN; k++) {
+    w = arr[k]; add = w.length + (out.length ? 1 : 0);
+    if (out.length && len + add > maxLen) break;
+    out.push(w); len += add;
+  }
+  return out.join("　");
+}
+function pengSplit(s){ return (s && s.length >= 6) ? s.substring(0, 4) + "　" + s.substring(4) : (s || ""); }
+
 function emit(){ if (window.render) window.render(M); }
 
-function applyWeather(w){
+function cacheSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function cacheGet(k){ try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+
+function applyWeather(w, cached){
   var ov = location.search.match(/[?&]wx=(\d+)/);
   if (ov) w.code = ov[1] * 1;
   var desc = WCODE[w.code] || "多云";
   if (SHORTW[desc]) desc = SHORTW[desc];
   w.desc = desc;
   M.weather = w;
+  M.wstale = !!cached;
+  if (cached) return;
   weatherAt = new Date().getTime();
+  M.wstale = false;
+  if (!M.tstale) M.offline = false;
+  cacheSet("kal_wx", { t: weatherAt, w: w });
+  emit();
+}
+function weatherFailed(){
+  M.wstale = true;
+  M.offline = true;
+  nextWxTry = new Date().getTime() + 30000;
   emit();
 }
 
 function loadWeather(){
   if (weatherBusy) return;
   weatherBusy = true;
+  nextWxTry = new Date().getTime() + 30000;
   var ts = new Date().getTime();
   var OM = "https://api.open-meteo.com/v1/forecast?latitude=22.52&longitude=113.39" +
            "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code" +
@@ -148,7 +195,7 @@ function loadWeather(){
           tc: dy.weather_code[1]
         });
       } catch (e) {}
-    }, function(){ weatherBusy = false; });
+    }, function(){ weatherBusy = false; weatherFailed(); });
   }
   getJSON("/api/weather?_=" + ts, function(o){
     weatherBusy = false;
@@ -181,6 +228,7 @@ function tick(force){
   var nowMs = new Date().getTime();
   var woke = force || (lastTick && (nowMs - lastTick > 15000));
   lastTick = nowMs;
+  if (!weatherAt && nowMs > nextWxTry) loadWeather();
   var d = nowDate();
   var key = d.getFullYear() + "/" + d.getMonth() + "/" + d.getDate();
   var changed = false;
@@ -210,12 +258,18 @@ var TANK_URL = "https://raw.githubusercontent.com/lorencecheng/lorencecheng.gith
 function applyTank(o){
   if (!o || typeof o.t != "number") return;
   M.tank = o.t;
+  M.tstale = false;
+  if (!M.wstale) M.offline = false;
+  cacheSet("kal_tank", { t: new Date().getTime(), tank: o.t });
   emit();
+}
+function tankFailed(){
+  if (M.tank !== null) { M.tstale = true; M.offline = true; emit(); }
 }
 function loadTank(){
   var cb = Math.floor(new Date().getTime() / 60000);
   getJSON(TANK_URL + "?x=" + cb, applyTank, function(){
-    getJSON("tank.json?x=" + cb, applyTank, function(){});
+    getJSON("tank.json?x=" + cb, applyTank, tankFailed);
   });
 }
 
@@ -260,6 +314,11 @@ function boot(){
   var d = nowDate();
   curDayKey = d.getFullYear() + "/" + d.getMonth() + "/" + d.getDate();
   M.day = makeDay(d);
+  /* 先用上次缓存顶上（不标离线），随后联网刷新；失败才标“离线” */
+  var cw = cacheGet("kal_wx");
+  if (cw && cw.w && cw.w.temp !== undefined) applyWeather(cw.w, true);
+  var ct = cacheGet("kal_tank");
+  if (ct && typeof ct.tank === "number") { M.tank = ct.tank; M.tstale = true; }
   lastMin = "";
   readClock(d);
   lastTick = new Date().getTime();
